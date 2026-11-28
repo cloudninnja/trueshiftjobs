@@ -328,7 +328,7 @@ header.band{padding-top:clamp(18px,2.4vw,32px)}
 .who > .who-q{font-size:21px;margin-bottom:14px}
 .who .chips{gap:10px}
 .who .chips .chip{font-size:17px;min-height:48px;padding:0 14px;border-width:1.5px}
-@media(min-width:1100px){.whohead{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:center}.whohead .chips{display:contents}.whohead>.who-q{margin:0}.whohead .chip[data-g="Students"]{order:1}.whohead .chip[data-g="Apprentices"]{order:2}.whohead .chip[data-g="Newcomers"]{order:3}.whohead .chip[data-g="All"]{order:4}.whohead .chip[data-g="Graduates"]{order:5}.whohead .chip[data-g="Parents"]{order:6}.whohead .chip[data-g="Experienced"]{order:7}.who .chips .chip{justify-content:center;text-align:center;white-space:nowrap;min-width:0}}
+@media(min-width:1100px){.whohead{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:center}.whohead .chips{display:contents}.whohead>.who-q{margin:0}.whohead .chip[data-g="Students"]{order:1}.whohead .chip[data-g="Apprentices"]{order:2}.whohead .chip[data-g="Newcomers"]{order:3}.whohead .chip[data-g="Graduates"]{order:4}.whohead .chip[data-g="Parents"]{order:5}.whohead .chip[data-g="Experienced"]{order:6}.whohead .chip[data-g="All"]{order:7}.who .chips .chip{justify-content:center;text-align:center;white-space:nowrap;min-width:0}}
 .logo-word{font-size:30px}.logo-mark{width:42px;height:42px}.logo{gap:12px}
 @media(max-width:600px){.logo-word{font-size:24px}.logo-mark{width:36px;height:36px}}
 @media(min-width:861px){.quick:not(.closed){grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:16px 24px}}
@@ -389,13 +389,13 @@ main h2.count{font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0}
       <div class="whohead">
       <p class="who-q" id="whoq">I'm looking for work as</p>
       <div class="chips" role="group" aria-labelledby="whoq">
-        <button class="chip" type="button" data-g="All" aria-pressed="true">All Job Seekers</button>
         <button class="chip" type="button" data-g="Students" aria-pressed="false">A student</button>
         <button class="chip" type="button" data-g="Newcomers" aria-pressed="false">Someone new to the UK</button>
         <button class="chip" type="button" data-g="Apprentices" aria-pressed="false">An apprentice</button>
         <button class="chip" type="button" data-g="Graduates" aria-pressed="false">A graduate</button>
         <button class="chip" type="button" data-g="Parents" aria-pressed="false">A parent returning to work</button>
         <button class="chip" type="button" data-g="Experienced" aria-pressed="false">Experienced &amp; Professional</button>
+        <button class="chip" type="button" data-g="All" aria-pressed="true">All Job Seekers</button>
       </div>
       </div>
       <div id="types"></div>
