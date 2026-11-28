@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){function f(){var z=Math.min(1.6,Math.max(1,innerWidth/1800));document.documentElement.style.zoom=z>1.02?z.toFixed(3):""}f();addEventListener("resize",f)})()</script>
 <link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>TrueShift Jobs London</title>
 <meta name="description" content="Free list of real, still-open jobs across London, updated every morning. Part-time, full-time, apprenticeships and graduate jobs, sorted by borough, with no duplicates or scams.">
@@ -324,13 +325,11 @@ header.band{padding-top:clamp(18px,2.4vw,32px)}
 @media(max-width:600px){.quick .steps li{font-size:16px;padding:12px 14px}.quick .steps b{font-size:17px}}
 @media(min-width:1100px){.seo .wrap{columns:3 440px;column-gap:56px}.seo h2{column-span:all;margin-bottom:12px}.seo .wrap>*{break-inside:avoid}.seo p{max-width:none;margin-top:0}}
 .t-head .pay{flex:0 0 auto}.t-head .t-title{flex:1 1 auto;min-width:0}.pay small{white-space:nowrap}
-@media(min-width:1800px){body{zoom:1.1}}
-@media(min-width:2400px){body{zoom:1.2}}
-.who > .who-q{font-size:clamp(19px,1.4vw,24px);margin-bottom:14px}
+.who > .who-q{font-size:21px;margin-bottom:14px}
 .who .chips{gap:10px}
-.who .chips .chip{font-size:clamp(16px,1.15vw,20px);min-height:clamp(46px,3.2vw,56px);padding:0 clamp(14px,1.3vw,24px);border-width:1.5px}
-@media(min-width:1100px){.who .chips .chip{flex:1 1 auto;justify-content:center;text-align:center}}
-.logo-word{font-size:clamp(26px,2vw,32px)}.logo-mark{width:clamp(38px,2.8vw,46px);height:clamp(38px,2.8vw,46px)}.logo{gap:12px}
+.who .chips .chip{font-size:17px;min-height:48px;padding:0 14px;border-width:1.5px}
+@media(min-width:1100px){.whohead{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:center}.whohead .chips{display:contents}.whohead>.who-q{margin:0}.whohead .chip[data-g="Students"]{order:1}.whohead .chip[data-g="Apprentices"]{order:2}.whohead .chip[data-g="Newcomers"]{order:3}.whohead .chip[data-g="All"]{order:4}.whohead .chip[data-g="Graduates"]{order:5}.whohead .chip[data-g="Parents"]{order:6}.whohead .chip[data-g="Experienced"]{order:7}.who .chips .chip{justify-content:center;text-align:center;white-space:nowrap;min-width:0}}
+.logo-word{font-size:30px}.logo-mark{width:42px;height:42px}.logo{gap:12px}
 @media(max-width:600px){.logo-word{font-size:24px}.logo-mark{width:36px;height:36px}}
 @media(min-width:861px){.quick:not(.closed){grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:16px 24px}}
 @media(min-width:1200px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mapcol{max-width:none;justify-self:stretch}}
@@ -386,6 +385,7 @@ main h2.count{font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0}
         <g class="eye" id="eye"><circle cx="790" cy="84" r="62" fill="none" stroke-width="3"/><circle cx="790" cy="84" r="6"/><path d="M790 84L756 150M790 84L824 150" fill="none" stroke-width="4"/></g>
         <path class="river" d="M0 150 C 120 140, 240 160, 360 150 S 600 140, 720 152 S 960 162, 1080 150 S 1200 146, 1200 146 V170 H0z"/>
       </svg>
+      <div class="whohead">
       <p class="who-q" id="whoq">I'm looking for work as</p>
       <div class="chips" role="group" aria-labelledby="whoq">
         <button class="chip" type="button" data-g="All" aria-pressed="true">Anyone</button>
@@ -395,6 +395,7 @@ main h2.count{font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0}
         <button class="chip" type="button" data-g="Graduates" aria-pressed="false">A graduate</button>
         <button class="chip" type="button" data-g="Parents" aria-pressed="false">A parent returning to work</button>
         <button class="chip" type="button" data-g="Experienced" aria-pressed="false">Experienced &amp; Professional</button>
+      </div>
       </div>
       <div id="types"></div>
       <div class="bar">
