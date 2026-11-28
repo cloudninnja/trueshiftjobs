@@ -333,6 +333,7 @@ header.band{padding-top:clamp(18px,2.4vw,32px)}
 @media(max-width:600px){.logo-word{font-size:24px}.logo-mark{width:36px;height:36px}}
 @media(min-width:861px){.quick:not(.closed){grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:16px 24px}}
 @media(min-width:1200px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mapcol{max-width:none;justify-self:stretch}}
+@media(min-width:1000px){footer .wrap{columns:2 440px;column-gap:64px}footer p{max-width:none;break-inside:avoid}footer .footlinks,footer .wrap>p:last-child{column-span:all}footer .footlinks{margin-top:14px;padding-top:14px;border-top:1px solid #234a74}}
 main h2.count{font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0}
 .sitelinks .sm{display:none}
 @media(max-width:600px){.sitelinks .lg{display:none}.sitelinks .sm{display:inline}.sitebar{gap:4px 16px;margin-bottom:14px}.sitelinks{gap:0 18px;font-size:16px}.sitelinks a{min-height:40px}}
@@ -388,7 +389,7 @@ main h2.count{font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0}
       <div class="whohead">
       <p class="who-q" id="whoq">I'm looking for work as</p>
       <div class="chips" role="group" aria-labelledby="whoq">
-        <button class="chip" type="button" data-g="All" aria-pressed="true">Anyone</button>
+        <button class="chip" type="button" data-g="All" aria-pressed="true">All Job Seekers</button>
         <button class="chip" type="button" data-g="Students" aria-pressed="false">A student</button>
         <button class="chip" type="button" data-g="Newcomers" aria-pressed="false">Someone new to the UK</button>
         <button class="chip" type="button" data-g="Apprentices" aria-pressed="false">An apprentice</button>
@@ -830,7 +831,7 @@ function render(keepLimit){
     return;
   }
   mb.hidden=true;
-  const e=state.savedOnly?(saved.length?['None of your saved jobs match these filters','Choose Anyone or All London to see all your saved jobs.']:EMPTY.Saved):(jobs.length&&state.group==='All')?['No jobs match these filters','Try another area or borough, or clear your search. New jobs are added every morning.']:(EMPTY[state.group]||EMPTY.All);
+  const e=state.savedOnly?(saved.length?['None of your saved jobs match these filters','Choose All Job Seekers or All London to see all your saved jobs.']:EMPTY.Saved):(jobs.length&&state.group==='All')?['No jobs match these filters','Try another area or borough, or clear your search. New jobs are added every morning.']:(EMPTY[state.group]||EMPTY.All);
   el('list').innerHTML='<div class="empty"><h3>'+e[0]+'</h3><p>'+e[1]+'</p></div>';
 }
 const up=src.dataset.updated;
