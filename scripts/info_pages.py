@@ -222,6 +222,7 @@ def page(slug, title, lead, body):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>{title} | TrueShift Jobs</title>{'<meta name="robots" content="noindex">' if slug == "unsubscribe" else ""}
 <meta name="description" content="{lead}">
 <link rel="canonical" href="{SITE}/{slug}/">
