@@ -336,6 +336,8 @@ header.band{padding-top:clamp(18px,2.4vw,32px)}
 .quick .steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 @media(min-width:1200px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mapcol{max-width:none;justify-self:stretch}}
 @media(min-width:1000px){footer .wrap{columns:2 440px;column-gap:64px}footer p{max-width:none;break-inside:avoid}footer .footlinks,footer .wrap>p:last-child{column-span:all}footer .footlinks{margin-top:14px;padding-top:14px;border-top:1px solid #234a74}}
+.whosel{display:none;width:100%}
+@media(max-width:760px){.hero .mapcol{display:none}#types{display:none}.whohead .chips{display:none}.whosel{display:block;font-weight:600}}
 main h2.count{font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0}
 .sitelinks .sm{display:none}
 @media(max-width:600px){.sitelinks .lg{display:none}.sitelinks .sm{display:inline}.sitebar{gap:4px 16px;margin-bottom:14px}.sitelinks{gap:0 18px;font-size:16px}.sitelinks a{min-height:40px}}
@@ -399,6 +401,7 @@ main h2.count{font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0}
         <button class="chip" type="button" data-g="Experienced" aria-pressed="false">Experienced &amp; Professional</button>
         <button class="chip" type="button" data-g="All" aria-pressed="true">All Job Seekers</button>
       </div>
+      <select class="ctl whosel" id="whosel" aria-labelledby="whoq"><option value="Students">A student</option><option value="Newcomers">Someone new to the UK</option><option value="Apprentices">An apprentice</option><option value="Graduates">A graduate</option><option value="Parents">A parent returning to work</option><option value="Experienced">Experienced &amp; Professional</option><option value="All">All Job Seekers</option></select>
       </div>
       <div id="types"></div>
       <div class="bar">
@@ -784,7 +787,7 @@ function card(j){
 }
 delete state.listOpen;
 const GUIDES={Students:'students',Newcomers:'new-to-the-uk',Apprentices:'apprenticeships',Graduates:'graduates',Parents:'parents-returning-to-work',Experienced:'experienced-professionals'};
-const tipsOpen=()=>typeof state.tips==='boolean'&&state.tipsGroup===state.group?state.tips:state.group!=='All';
+const tipsOpen=()=>typeof state.tips==='boolean'&&state.tipsGroup===state.group?state.tips:state.group!=='All'&&!(window.matchMedia&&matchMedia('(max-width:760px)').matches);
 el('quick').addEventListener('click',e=>{const b=e.target.closest('.qtoggle');if(!b)return;state.tips=!tipsOpen();state.tipsGroup=state.group;render(true);const t=el('quick').querySelector('.qtoggle');if(t)t.focus()});
 function render(keepLimit){
   if(!keepLimit)limit=30;
@@ -809,6 +812,7 @@ function render(keepLimit){
   const tOpen=tipsOpen();el('quick').classList.toggle('closed',!tOpen);
   el('quick').innerHTML='<div><h2>'+qk.h+'</h2>'+(tOpen?'<p class="sub">'+qk.p+'</p>':'')+(tOpen?'<div class="qbtns"><button class="qtoggle" type="button" aria-expanded="true" aria-controls="qsteps">Hide tips</button>'+(GUIDES[state.group]?'<a class="qmore" href="#'+'" data-guide="'+GUIDES[state.group]+'" target="_blank" rel="noopener" aria-label="Show more details (opens in a new tab)">Show more details</a>':'')+'</div>':'')+'</div>'+(tOpen?'':'<button class="qtoggle" type="button" aria-expanded="false" aria-controls="qsteps">Show '+Math.min(3,qk.s.length)+' tips</button>')+'<ol class="steps" id="qsteps">'+qk.s.slice(0,3).map(s=>'<li><b>'+s[0]+'</b>'+s[1]+'</li>').join('')+'</ol>';
   el('quick').querySelectorAll('a[data-guide]').forEach(a=>a.setAttribute('href','/jobs/'+a.dataset.guide+'/guide/'));
+  {const ws=el('whosel');if(ws)ws.value=[...ws.options].some(o=>o.value===state.group)?state.group:'All';}
   el('q').value=state.q;el('sort').value=state.sort;el('jtype').value=state.jtype||'All';
   el('level').hidden=state.group!=='Apprentices';el('cat').hidden=state.group!=='Experienced';el('cat').value=state.cat||'All';el('level').value=state.level||'All';
   const shown=jobs.filter(j=>matches(j,false)).sort((a,b)=>state.sort==='pay'?payNum(b)-payNum(a):String(dateOf(b)).localeCompare(String(dateOf(a))));
@@ -888,6 +892,7 @@ function credit(){
 el('borough').addEventListener('change',e=>{state.borough=e.target.value;render()});
 el('sort').addEventListener('change',e=>{state.sort=e.target.value;render()});
 el('q').addEventListener('input',e=>{state.q=e.target.value.trim();render()});
+el('whosel').addEventListener('change',e=>{const c=document.querySelector('.chip[data-g="'+e.target.value+'"]');if(c)c.click()});
 el('go').addEventListener('click',()=>{if(state.listOpen===false){state.listOpen=true;render(true)}const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;el('count').scrollIntoView({behavior:still?'auto':'smooth',block:'start'})});
 el('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el('go').click()}});
 fillBoroughs();render();
