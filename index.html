@@ -332,6 +332,7 @@ header.band{padding-top:clamp(18px,2.4vw,32px)}
 @media(min-width:1100px){.who .chips .chip{flex:1 1 auto;justify-content:center;text-align:center}}
 .logo-word{font-size:clamp(26px,2vw,32px)}.logo-mark{width:clamp(38px,2.8vw,46px);height:clamp(38px,2.8vw,46px)}.logo{gap:12px}
 @media(max-width:600px){.logo-word{font-size:24px}.logo-mark{width:36px;height:36px}}
+@media(min-width:861px){.quick:not(.closed){grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:16px 24px}}
 main h2.count{font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0}
 .sitelinks .sm{display:none}
 @media(max-width:600px){.sitelinks .lg{display:none}.sitelinks .sm{display:inline}.sitebar{gap:4px 16px;margin-bottom:14px}.sitelinks{gap:0 18px;font-size:16px}.sitelinks a{min-height:40px}}
@@ -801,7 +802,7 @@ function render(keepLimit){
   el('quick').classList.toggle('st',!!QUICK[state.group]&&state.group!=='All'&&state.group!=='Saved');
   el('types').innerHTML=qx;
   const tOpen=tipsOpen();el('quick').classList.toggle('closed',!tOpen);
-  el('quick').innerHTML='<div><h2>'+qk.h+'</h2>'+(tOpen?'<p class="sub">'+qk.p+'</p>':'')+(tOpen?'<div class="qbtns"><button class="qtoggle" type="button" aria-expanded="true" aria-controls="qsteps">Hide tips</button>'+(GUIDES[state.group]?'<a class="qmore" href="#'+'" data-guide="'+GUIDES[state.group]+'" target="_blank" rel="noopener" aria-label="Show more details (opens in a new tab)">Show more details</a>':'')+'</div>':'')+'</div>'+(tOpen?'':'<button class="qtoggle" type="button" aria-expanded="false" aria-controls="qsteps">Show '+qk.s.length+' tips</button>')+'<ol class="steps" id="qsteps">'+qk.s.map(s=>'<li><b>'+s[0]+'</b>'+s[1]+'</li>').join('')+'</ol>';
+  el('quick').innerHTML='<div><h2>'+qk.h+'</h2>'+(tOpen?'<p class="sub">'+qk.p+'</p>':'')+(tOpen?'<div class="qbtns"><button class="qtoggle" type="button" aria-expanded="true" aria-controls="qsteps">Hide tips</button>'+(GUIDES[state.group]?'<a class="qmore" href="#'+'" data-guide="'+GUIDES[state.group]+'" target="_blank" rel="noopener" aria-label="Show more details (opens in a new tab)">Show more details</a>':'')+'</div>':'')+'</div>'+(tOpen?'':'<button class="qtoggle" type="button" aria-expanded="false" aria-controls="qsteps">Show '+Math.min(3,qk.s.length)+' tips</button>')+'<ol class="steps" id="qsteps">'+qk.s.slice(0,3).map(s=>'<li><b>'+s[0]+'</b>'+s[1]+'</li>').join('')+'</ol>';
   el('quick').querySelectorAll('a[data-guide]').forEach(a=>a.setAttribute('href','/jobs/'+a.dataset.guide+'/guide/'));
   el('q').value=state.q;el('sort').value=state.sort;el('jtype').value=state.jtype||'All';
   el('level').hidden=state.group!=='Apprentices';el('cat').hidden=state.group!=='Experienced';el('cat').value=state.cat||'All';el('level').value=state.level||'All';

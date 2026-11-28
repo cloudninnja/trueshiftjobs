@@ -60,7 +60,7 @@ PAGES = [
         "heading": "How apprenticeships work",
         "body": [
             "An apprenticeship is a real, paid job where you also train towards a recognised qualification. You can start one at 16 or over, and they cover almost every field: business, IT and digital, engineering, construction, healthcare, finance, hospitality and more.",
-            "<b>Levels.</b> Level 2 is the same level as GCSEs and Level 3 is the same as A levels. Levels 4 and 5 are higher apprenticeships, and Levels 6 and 7 are degree apprenticeships, where you can earn a full degree while you work. Use the level filter on this page to see the ones that match your qualifications, or the ones you expect to get this summer.",
+            "<b>Levels.</b> Level 2 is the same level as GCSEs and Level 3 is the same as A levels. Levels 4 and 5 are higher apprenticeships, and Levels 6 and 7 are degree apprenticeships, where you can earn a full degree while you work. Use the level filter on the apprenticeships jobs page to see the ones that match your qualifications, or the ones you expect to get this summer.",
             "<b>Pay.</b> Apprentices must be paid at least £8.00 an hour if they are under 19 or in the first year of their apprenticeship. After that, the National Minimum Wage for your age applies. Many London employers pay more, and some degree apprenticeships pay over £20,000 a year.",
             "<b>You never pay for the training.</b> The employer and government cover it. Walk away from any \"apprenticeship\" that asks you for a course fee.",
             "Many apprenticeships start in September and close months before, so unlike other jobs on TrueShift we keep them listed until their closing date. Use our free school leaver CV template to apply.",
@@ -346,6 +346,28 @@ def build_page(base, p, borough_jobs=None):
     return out
 
 
+def parse_quick(html):
+    i = html.index('const QUICK={'); j = html.index('const EMPTY=', i)
+    src = html[i + len('const QUICK='):j].strip().rstrip(';')
+    gov = dict(re.findall(r"(\w+):'([^']*)'", re.search(r"const GOV=\{([^}]*)\}", html).group(1)))
+    src = re.sub(r"'\+GOV\.(\w+)\+'", lambda m: gov[m.group(1)], src)
+    out, k, seg = [], 0, ''
+    while k < len(src):
+        c = src[k]
+        if c in "'\"":
+            out.append(re.sub(r'([{,]\s*)([A-Za-z_]\w*)\s*:', r'\1"\2":', seg)); seg = ''
+            q = c; k += 1; buf = ''
+            while src[k] != q:
+                if src[k] == '\\':
+                    buf += src[k + 1]; k += 2; continue
+                buf += src[k]; k += 1
+            out.append(json.dumps(buf)); k += 1
+        else:
+            seg += c; k += 1
+    out.append(re.sub(r'([{,]\s*)([A-Za-z_]\w*)\s*:', r'\1"\2":', seg))
+    return json.loads(''.join(out))
+
+
 LOGO = ('<svg viewBox="0 0 56 56" width="42" height="42" aria-hidden="true"><rect width="56" height="56" rx="14" fill="#22C55E"/>'
         '<path d="M16 29l8 8 16-18" fill="none" stroke="#0A2540" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
@@ -362,9 +384,11 @@ def guide_page(p):
                 for q, a in fq["q"]]}, ensure_ascii=False)
     body = "\n".join("<p>%s</p>" % x for x in p["body"])
     faq = "".join("<details><summary>%s</summary><p>%s</p></details>" % (q, a) for q, a in fq["q"])
+    extra = (QUICK.get(p["group"]) or {}).get("s", [])[3:]
+    tips = ("<h2>More tips</h2><ul class=\"tips\">%s</ul>" % "".join("<li><b>%s</b>%s</li>" % (a, b) for a, b in extra)) if extra else ""
     return GUIDE_HTML % {
         "h1": esc(p["heading"]), "meta": esc(p["description"]), "url": url, "schema": schema, "logo": LOGO,
-        "body": body, "faqh": ("<h2>%s</h2>" % esc(fq["h"])) if fq["q"] else "", "faq": faq,
+        "body": body, "tips": tips, "faqh": ("<h2>%s</h2>" % esc(fq["h"])) if fq["q"] else "", "faq": faq,
         "slug": p["slug"], "jobs": esc(p["h1"][0].lower() + p["h1"][1:]), "cf": CF}
 
 
@@ -395,6 +419,9 @@ h2{font-weight:600;font-size:clamp(22px,2.4vw,28px);margin:40px 0 14px}
 details{background:#11335a;border:1px solid #2f5b88;border-radius:12px;padding:0 18px}
 summary{cursor:pointer;font-weight:600;padding:14px 0;font-size:18px}
 details p{margin:0 0 16px;color:#c5ddec}
+.tips{list-style:none;margin:0 0 8px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%%,300px),1fr));gap:12px}
+.tips li{background:#11335a;border:1px solid #2f5b88;border-radius:12px;padding:16px 18px;color:#c5ddec}
+.tips b{display:block;color:#fff;font-size:19px;margin-bottom:4px}
 .back{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;background:#8fd3ff;color:#0a2540;font-weight:700;text-decoration:none;margin:36px 0 56px}
 a:focus-visible,summary:focus-visible{outline:3px solid #8fd3ff;outline-offset:3px}
 </style>
@@ -403,6 +430,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #8fd3ff;outline-offset:3
 <header class="wrap"><a class="logo" href="/">%(logo)s<b>TrueShift <span>Jobs</span></b></a></header>
 <main class="wrap">
 <h1>%(h1)s</h1>
+%(tips)s
 <div class="body">
 %(body)s
 </div>
@@ -417,6 +445,7 @@ a:focus-visible,summary:focus-visible{outline:3px solid #8fd3ff;outline-offset:3
 
 
 JOBS = []
+QUICK = {}
 CF = '<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "9e7884d556a84616886e38aff893e657"}\'></script><!-- End Cloudflare Web Analytics -->'
 FAQS = json.loads((ROOT / "scripts" / "faqs.json").read_text())
 
@@ -441,6 +470,8 @@ def main():
         (ROOT / "index.html").write_text(home)
         base = home
     urls = [SITE + "/"]
+    global QUICK
+    QUICK = parse_quick(base)
     for p in PAGES:
         words = len(re.sub(r"<[^>]+>", " ", " ".join(p["body"])).split())
         assert 200 <= words <= 320, (p["slug"], words)
