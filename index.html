@@ -10,7 +10,7 @@
 <meta property="og:description" content="Real, still-open London jobs, updated every morning and sorted by borough. Free to use.">
 <meta property="og:url" content="https://trueshiftjobs.com/">
 <meta property="og:type" content="website">
-<style>@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:300;font-display:swap;src:url(/fonts/hanken-grotesk-300.woff2) format('woff2')}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/hanken-grotesk-400.woff2) format('woff2')}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/hanken-grotesk-600.woff2) format('woff2')}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/hanken-grotesk-700.woff2) format('woff2')}</style>
+<style>@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:300;font-display:swap;src:url(/fonts/hanken-grotesk-300.woff2) format('woff2')}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:400;font-display:swap;src:url(/fonts/hanken-grotesk-400.woff2) format('woff2')}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:600;font-display:swap;src:url(/fonts/hanken-grotesk-600.woff2) format('woff2')}@font-face{font-family:'Hanken Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/hanken-grotesk-700.woff2) format('woff2')}@font-face{font-family:'Space Grotesk';font-style:normal;font-weight:700;font-display:swap;src:url(/fonts/space-grotesk-700.woff2) format('woff2')}</style>
 <style>
 /* VOICE everyday public service: calm, clear, trustworthy, for first-time jobseekers
    IDEA a printed tear-off job ticket board, sorted on a schematic London compass with the Thames through the middle
@@ -283,24 +283,56 @@ main .alerts.closed .a-text #aopen{min-height:44px;padding:0 22px;font-size:16px
 .band.safe{padding-block:clamp(22px,3vw,36px)}
 .safe li{margin-bottom:4px}
 .safe .report p{margin:0}
+
+/* Nov 2026 UI update: header logo, bigger facts, search inside the audience panel, trust line */
+.sitebar{display:flex;align-items:center;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin:0 0 clamp(18px,3vw,32px)}
+.logo{display:inline-flex;align-items:center;gap:10px;color:#fff;text-decoration:none}
+.logo-mark{width:36px;height:36px;flex:0 0 auto}
+.logo-word{font-family:'Space Grotesk','Hanken Grotesk',Arial,sans-serif;font-weight:700;font-size:24px;letter-spacing:-.01em;line-height:1;color:#fff}
+.logo-word span{color:#22C55E}
+.logo:focus-visible,.sitelinks a:focus-visible{outline:3px solid var(--sky);outline-offset:3px;border-radius:6px}
+.sitelinks{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0;list-style:none;font-size:17px;font-weight:600}
+.sitelinks a{color:var(--sky);text-decoration:none;display:inline-flex;align-items:center;min-height:44px}
+.sitelinks a:hover{text-decoration:underline}
+.facts{font-size:18px;gap:8px 24px}
+.facts b{font-size:20px}
+.who.finder{padding:16px 18px 18px}
+.finder .bar{margin-top:16px}
+.bar .go{background:var(--sky);border-color:var(--sky);color:var(--ink);font-weight:700;padding:0 20px;cursor:pointer;white-space:nowrap}
+.bar .go:hover{background:#b8e4ff;border-color:#b8e4ff}
+.trustline{margin:-4px 0 16px;color:var(--sub);font-size:16px;line-height:1.5}
+.trustline b{color:#fff}
+.trustline a{color:var(--sky)}
+.quick{margin-top:20px}
+@media(max-width:600px){.logo-word{font-size:21px}.logo-mark{width:32px;height:32px}.sitelinks{font-size:16px;gap:0 18px}.facts{font-size:16px}.facts b{font-size:18px}}
+header.band{padding-top:clamp(18px,2.4vw,32px)}
+@media(min-width:761px){.reg,.rall{height:44px}.regions{gap:5px}.who.finder{margin-top:20px}}
+.counthead{margin:14px 0 10px}
+main h2.count{font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0}
+.sitelinks .sm{display:none}
+@media(max-width:600px){.sitelinks .lg{display:none}.sitelinks .sm{display:inline}.sitebar{gap:4px 16px;margin-bottom:14px}.sitelinks{gap:0 18px;font-size:16px}.sitelinks a{min-height:40px}}
 </style>
 </head>
 <body>
 <main id="main">
 <header class="band">
   <div class="wrap">
+    <nav class="sitebar" aria-label="TrueShift Jobs">
+      <a class="logo" href="/"><svg class="logo-mark" viewBox="0 0 56 56" aria-hidden="true" focusable="false"><rect width="56" height="56" rx="14" fill="#22C55E"/><path d="M16 29l8 8 16-18" fill="none" stroke="#0A2540" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="logo-word">TrueShift <span>Jobs</span></span></a>
+      <ul class="sitelinks">
+        <li><a href="#cv"><span class="lg">Free UK CV template</span><span class="sm">CV template</span></a></li>
+        <li class="postjob" hidden><a class="postlink" href="#" target="_blank" rel="noopener noreferrer"><span class="lg">Employers: post a job free</span><span class="sm">Post a job free</span></a></li>
+      </ul>
+    </nav>
     <div class="hero">
     <div class="top">
       <div>
-        <p class="brand">TrueShift Jobs</p>
         <h1>Real jobs. No duplicates. No expired listings.</h1>
         <p class="lead">Updated every morning. For students, apprentices, graduates, newcomers, parents and professionals across London.</p>
         <ul class="facts">
-          <li>New jobs <b id="updated">every morning</b></li>
           <li id="totalline"><b id="total">0</b> jobs listed</li>
+          <li>New jobs <b id="updated">every morning</b></li>
           <li>Always free to use</li>
-          <li><a href="#cv">Free UK CV template</a></li>
-          <li class="postjob" hidden><a class="postlink" href="#" target="_blank" rel="noopener noreferrer">Employers: post a job free</a></li>
         </ul>
       </div>
       <div class="mapcol">
@@ -315,7 +347,7 @@ main .alerts.closed .a-text #aopen{min-height:44px;padding:0 22px;font-size:16px
       </div>
       </div>
     </div>
-    <div class="who" role="group" aria-label="Who are you looking for work as?">
+    <div class="who finder">
       <svg class="skyline" id="skyline" viewBox="0 0 1200 170" preserveAspectRatio="xMidYMax meet" role="img" aria-label="London skyline with the Houses of Parliament, Big Ben and the London Eye">
         <g class="far" id="far"></g>
         <g class="near">
@@ -328,8 +360,8 @@ main .alerts.closed .a-text #aopen{min-height:44px;padding:0 22px;font-size:16px
         <g class="eye" id="eye"><circle cx="790" cy="84" r="62" fill="none" stroke-width="3"/><circle cx="790" cy="84" r="6"/><path d="M790 84L756 150M790 84L824 150" fill="none" stroke-width="4"/></g>
         <path class="river" d="M0 150 C 120 140, 240 160, 360 150 S 600 140, 720 152 S 960 162, 1080 150 S 1200 146, 1200 146 V170 H0z"/>
       </svg>
-      <p class="who-q">I'm looking for work as</p>
-      <div class="chips">
+      <p class="who-q" id="whoq">I'm looking for work as</p>
+      <div class="chips" role="group" aria-labelledby="whoq">
         <button class="chip" type="button" data-g="All" aria-pressed="true">Anyone</button>
         <button class="chip" type="button" data-g="Students" aria-pressed="false">A student</button>
         <button class="chip" type="button" data-g="Newcomers" aria-pressed="false">Someone new to the UK</button>
@@ -339,48 +371,50 @@ main .alerts.closed .a-text #aopen{min-height:44px;padding:0 22px;font-size:16px
         <button class="chip" type="button" data-g="Experienced" aria-pressed="false">Experienced &amp; Professional</button>
       </div>
       <div id="types"></div>
+      <div class="bar">
+        <input class="ctl" id="q" type="search" placeholder="Search job, employer or area" aria-label="Search jobs">
+        <select class="ctl" id="borough" aria-label="Borough"></select>
+        <select class="ctl" id="jtype" aria-label="Job type">
+          <option value="All">All job types</option>
+          <option value="Part-time">Part-time only</option>
+          <option value="Full-time">Full-time only</option>
+        </select>
+        <select class="ctl" id="level" aria-label="Apprenticeship level" hidden>
+          <option value="All">All levels</option>
+          <option value="2">Level 2 (GCSE level)</option>
+          <option value="3">Level 3 (A level)</option>
+          <option value="4">Level 4 to 5 (higher)</option>
+          <option value="6">Level 6 to 7 (degree)</option>
+        </select>
+        <select class="ctl" id="cat" aria-label="Job category" hidden>
+          <option value="All">All categories</option>
+          <option value="Education">Education and teaching</option>
+          <option value="Health">Health, care and childcare</option>
+          <option value="Legal">Legal</option>
+          <option value="HR">HR and recruitment</option>
+          <option value="Sales">Sales and marketing</option>
+          <option value="Finance">Finance and accounting</option>
+          <option value="IT">IT and digital</option>
+          <option value="Engineering">Engineering and construction</option>
+          <option value="Housing">Housing, charity and public sector</option>
+          <option value="Admin">Admin and office</option>
+          <option value="Hospitality">Hospitality, retail and customer service</option>
+          <option value="Logistics">Transport and logistics</option>
+          <option value="Other">Other</option>
+        </select>
+        <select class="ctl" id="sort" aria-label="Sort jobs">
+          <option value="new">Newest first</option>
+          <option value="pay">Highest pay</option>
+        </select>
+        <button class="ctl go" id="go" type="button" aria-controls="list">Find jobs</button>
+      </div>
     </div>
     </div>
-    <div class="bar">
-      <input class="ctl" id="q" type="search" placeholder="Search job, employer or area" aria-label="Search jobs">
-      <select class="ctl" id="borough" aria-label="Borough"></select>
-      <select class="ctl" id="jtype" aria-label="Job type">
-        <option value="All">All job types</option>
-        <option value="Part-time">Part-time only</option>
-        <option value="Full-time">Full-time only</option>
-      </select>
-      <select class="ctl" id="level" aria-label="Apprenticeship level" hidden>
-        <option value="All">All levels</option>
-        <option value="2">Level 2 (GCSE level)</option>
-        <option value="3">Level 3 (A level)</option>
-        <option value="4">Level 4 to 5 (higher)</option>
-        <option value="6">Level 6 to 7 (degree)</option>
-      </select>
-      <select class="ctl" id="cat" aria-label="Job category" hidden>
-        <option value="All">All categories</option>
-        <option value="Education">Education and teaching</option>
-        <option value="Health">Health, care and childcare</option>
-        <option value="Legal">Legal</option>
-        <option value="HR">HR and recruitment</option>
-        <option value="Sales">Sales and marketing</option>
-        <option value="Finance">Finance and accounting</option>
-        <option value="IT">IT and digital</option>
-        <option value="Engineering">Engineering and construction</option>
-        <option value="Housing">Housing, charity and public sector</option>
-        <option value="Admin">Admin and office</option>
-        <option value="Hospitality">Hospitality, retail and customer service</option>
-        <option value="Logistics">Transport and logistics</option>
-        <option value="Other">Other</option>
-      </select>
-      <select class="ctl" id="sort" aria-label="Sort jobs">
-        <option value="new">Newest first</option>
-        <option value="pay">Highest pay</option>
-      </select>
-    </div>
-    <div class="quick" id="quick" aria-live="polite"></div>
-    <div class="counthead"><p class="count" id="count" aria-live="polite"></p><div class="countbtns"><button class="qtoggle savedbtn" id="savedbtn" type="button" aria-pressed="false" aria-controls="list"><svg class="heart" aria-hidden="true" viewBox="0 0 24 24" width="17" height="17"><path d="M12 20.5s-7.3-4.5-9.3-9C1.3 8.1 3.3 4.5 6.9 4.5c2 0 3.5 1.1 5.1 2.9 1.6-1.8 3.1-2.9 5.1-2.9 3.6 0 5.6 3.6 4.2 7-2 4.5-9.3 9-9.3 9z"/></svg><span>Saved jobs (<span id="savedn">0</span>)</span></button><button class="qtoggle" id="listtoggle" type="button" aria-controls="list" aria-expanded="true">Hide jobs</button></div></div>
+    <div class="counthead"><h2 class="count" id="count" aria-live="polite"></h2><div class="countbtns"><button class="qtoggle savedbtn" id="savedbtn" type="button" aria-pressed="false" aria-controls="list"><svg class="heart" aria-hidden="true" viewBox="0 0 24 24" width="17" height="17"><path d="M12 20.5s-7.3-4.5-9.3-9C1.3 8.1 3.3 4.5 6.9 4.5c2 0 3.5 1.1 5.1 2.9 1.6-1.8 3.1-2.9 5.1-2.9 3.6 0 5.6 3.6 4.2 7-2 4.5-9.3 9-9.3 9z"/></svg><span>Saved jobs (<span id="savedn">0</span>)</span></button><button class="qtoggle" id="listtoggle" type="button" aria-controls="list" aria-expanded="true">Hide jobs</button></div></div>
+    <p class="trustline">Jobs with a <b>Checked</b> stamp passed all 8 checks. The rest come from official job feeds, each listed once and posted in the last 30 days. <a href="#checks">How we check jobs</a></p>
     <div class="list" id="list"><!--JOBS--><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/teacher-of-business-studies-316ced99-4b1d-42bc-876d-25dd3a92a518" rel="nofollow noopener" style="color:inherit">Teacher of Business Studies</a></h3><div class="pay"><small></small></div></div><p class="t-emp">Leigh Academy Bexley</p><p class="where">Erith, Bexley</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/admissions-and-cover-co-ordinator" rel="nofollow noopener" style="color:inherit">Admissions and Cover Co-ordinator</a></h3><div class="pay"><small>Scale 6 point 18 £36,820 + benefits a year (Salary; actual pay)</small></div></div><p class="t-emp">Chestnut Grove Academy</p><p class="where">Wandsworth</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/midday-assistant-35bfce88-1281-4fa4-b8cb-3b0098152238" rel="nofollow noopener" style="color:inherit">Midday Assistant</a></h3><div class="pay"><small>£29,561 to £29,983 Salary is £4,129 to £4,188 a year (as 13.97; full-time equivalent)</small></div></div><p class="t-emp">The Frances Bardsley Academy for Girls</p><p class="where">Romford, Havering</p><p class="t-note">Part-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/learning-support-assistant-london-south-east-colleges" rel="nofollow noopener" style="color:inherit">Learning Support Assistant</a></h3><div class="pay"><small>£27,875 to £28,701 Fulltime Equivalent a year</small></div></div><p class="t-emp">London South East Colleges</p><p class="where">Bromley</p><p class="t-note">Part-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/employer-experience-industry-placement-advisor-cross-campus" rel="nofollow noopener" style="color:inherit">Employer Experience &amp; Industry Placement Advisor (cross campus)</a></h3><div class="pay"><small>£34,106 to £38,358 a year</small></div></div><p class="t-emp">London South East Colleges</p><p class="where">Bromley</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/data-manager-the-heathland-school" rel="nofollow noopener" style="color:inherit">Data Manager</a></h3><div class="pay"><small>£35,847 to £37,916 a year (full-time equivalent)</small></div></div><p class="t-emp">The Heathland School</p><p class="where">Hounslow</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/nursery-keyperson" rel="nofollow noopener" style="color:inherit">Nursery Keyperson</a></h3><div class="pay"><small></small></div></div><p class="t-emp">West Thames College</p><p class="where">Isleworth, Hounslow</p><p class="t-note">Part-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/teacher-of-science-cf8d720b-8c62-474e-933c-58f57f5c613c" rel="nofollow noopener" style="color:inherit">Teacher of Science</a></h3><div class="pay"><small>£40,317 to £62,496 Teachers Inner London Main/Upper pay range a year (actual pay)</small></div></div><p class="t-emp">St Mark&#x27;s Church of England Academy</p><p class="where">Mitcham, Merton</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/variable-lecturer-motor-vehicle" rel="nofollow noopener" style="color:inherit">Variable Lecturer - Motor Vehicle</a></h3><div class="pay"><small>£35,112 to £47,148 a year</small></div></div><p class="t-emp">London South East Colleges</p><p class="where">Bromley</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/class-teacher-cognition-learning-inclusion-base" rel="nofollow noopener" style="color:inherit">Class Teacher- Cognition &amp; Learning Inclusion Base</a></h3><div class="pay"><small>Pay: MPS/UPS</small></div></div><p class="t-emp">Chessington School</p><p class="where">Chessington, Kingston upon Thames</p><p class="t-note">Part-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/student-achievement-tutor" rel="nofollow noopener" style="color:inherit">Student Achievement Tutor</a></h3><div class="pay"><small>£34,106 to £36,158 Full-time Equivalent a year (full-time equivalent)</small></div></div><p class="t-emp">London South East Colleges</p><p class="where">Bromley</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/curriculum-leader-essential-skills-0-6-fte" rel="nofollow noopener" style="color:inherit">Curriculum Leader – Essential Skills (0.6 FTE)</a></h3><div class="pay"><small>£43,339 a year</small></div></div><p class="t-emp">Morley College London</p><p class="where">Lambeth</p><p class="t-note">Part-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/italian-language-assistant" rel="nofollow noopener" style="color:inherit">Italian Language Assistant</a></h3><div class="pay"><small>Pay: Scale 4</small></div></div><p class="t-emp">Sarah Bonnell School</p><p class="where">Newham</p><p class="t-note">Part-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/cleaner-the-frances-bardsley-academy-for-girls-romford-essex" rel="nofollow noopener" style="color:inherit">Cleaner</a></h3><div class="pay"><small>£12,317 to £24,634 Full time salary - £29, 561 - salary £12,317/£24, 634 a year (full-time equivalent)</small></div></div><p class="t-emp">The Frances Bardsley Academy for Girls</p><p class="where">Romford, Havering</p><p class="t-note">Part-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/head-of-teaching-learning-assessment-cross-campus" rel="nofollow noopener" style="color:inherit">Head of Teaching, Learning &amp; Assessment (cross campus)</a></h3><div class="pay"><small>£54,651 to £61,784 a year</small></div></div><p class="t-emp">London South East Colleges</p><p class="where">Bromley</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/learning-support-assistant-f1db7dde-791a-4ce0-b6e8-43063b42645d" rel="nofollow noopener" style="color:inherit">Learning Support Assistant</a></h3><div class="pay"><small>£32,112 a year</small></div></div><p class="t-emp">Saint John Bosco College</p><p class="where">Wandsworth</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/science-technician-shirley-high-school-performing-arts-college-croydon-surrey" rel="nofollow noopener" style="color:inherit">Science Technician</a></h3><div class="pay"><small>Pay: Grade 3 SCP 5</small></div></div><p class="t-emp">Shirley High School Performing Arts College</p><p class="where">Croydon</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/lunch-time-supervisor-assistant-islamia-primary-school" rel="nofollow noopener" style="color:inherit">Lunch Time Supervisor Assistant</a></h3><div class="pay"><small></small></div></div><p class="t-emp">Islamia Primary School</p><p class="where">Brent</p><p class="t-note">Part-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/student-engagement-coordinator-croydon-college" rel="nofollow noopener" style="color:inherit">Student Engagement Coordinator</a></h3><div class="pay"><small>£26,799.37 a year</small></div></div><p class="t-emp">Croydon College</p><p class="where">Croydon</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/teacher-year-6-crawford-primary-school" rel="nofollow noopener" style="color:inherit">Teacher Year 6</a></h3><div class="pay"><small></small></div></div><p class="t-emp">Crawford Primary School</p><p class="where">Southwark</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/send-teaching-assistant-greatfields-primary-school" rel="nofollow noopener" style="color:inherit">SEND TEACHING ASSISTANT</a></h3><div class="pay"><small>£25,353 Scale 3 a year (term-time only; actual pay)</small></div></div><p class="t-emp">Greatfields Primary School</p><p class="where">Barking, Barking and Dagenham</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/medical-room-and-admin-assistant" rel="nofollow noopener" style="color:inherit">Medical Room and Admin Assistant</a></h3><div class="pay"><small>£29,562 to £30,843 a year (full-time equivalent)</small></div></div><p class="t-emp">Glenthorne High School</p><p class="where">Sutton</p><p class="t-note">Part-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/ks2-teacher-upper-key-stage-two-english-specialism-preferred" rel="nofollow noopener" style="color:inherit">KS2 Teacher (Upper Key Stage Two) - English specialism preferred</a></h3><div class="pay"><small>£41,729 to £54,131 a year (actual pay)</small></div></div><p class="t-emp">East Lane Primary School</p><p class="where">Wembley, Brent</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/hlta-oakleigh-school-acorn-assessment-centre" rel="nofollow noopener" style="color:inherit">HLTA</a></h3><div class="pay"><small>£37,794 Salary stated will be pro-rata to hours worked a year (actual pay)</small></div></div><p class="t-emp">Oakleigh School &amp; Acorn Assessment Centre</p><p class="where">Barnet</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/teacher-of-design-technology-kingsmead-school" rel="nofollow noopener" style="color:inherit">Teacher of Design &amp; Technology</a></h3><div class="pay"><small>£39,196 to £58,120 Leadership responsibility can be considered for a suitable successful candidat a year (actu</small></div></div><p class="t-emp">Kingsmead School</p><p class="where">Enfield</p><p class="t-note">Part-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/nursery-nurse-or-suitably-qualified-teaching-assistant-maternity-cover-aylward-primary-school" rel="nofollow noopener" style="color:inherit">Nursery Nurse or Suitably Qualified Teaching Assistant Maternity Cover</a></h3><div class="pay"><small>£29,562 to £30,843 a year (full-time equivalent)</small></div></div><p class="t-emp">Aylward Primary School</p><p class="where">Stanmore, Harrow</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/sixth-form-learning-mentor-academic-pastoral-wren-academy-finchley" rel="nofollow noopener" style="color:inherit">Sixth Form Learning Mentor - Academic &amp; Pastoral</a></h3><div class="pay"><small>£32,228 to £33,691 NJC salary scale 17-20 a year (actual pay)</small></div></div><p class="t-emp">Wren Academy Finchley</p><p class="where">Barnet</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/teacher-of-2ic-science" rel="nofollow noopener" style="color:inherit">Teacher of 2ic Science</a></h3><div class="pay"><small>£45,209 to £65,230 a year (full-time equivalent)</small></div></div><p class="t-emp">Ernest Bevin Academy</p><p class="where">Wandsworth</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/design-and-technology-technician-handyperson" rel="nofollow noopener" style="color:inherit">Design and Technology Technician/Handyperson</a></h3><div class="pay"><small>£26,056 to £27,195 a year (full-time equivalent)</small></div></div><p class="t-emp">The Heathland School</p><p class="where">Hounslow</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/assistant-head-of-year-286426c1-2227-4cfd-be2f-df8b2eefb369" rel="nofollow noopener" style="color:inherit">Assistant Head of Year</a></h3><div class="pay"><small>£27,142.36 a year (£31,731 full-time equivalent)</small></div></div><p class="t-emp">Shirley High School Performing Arts College</p><p class="where">Croydon</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/teaching-assistant-lsa-with-mid-day-meal-supervisor-responsibility-betty-layward-primary-school" rel="nofollow noopener" style="color:inherit">Teaching Assistant/LSA with Mid-Day Meal supervisor responsibility</a></h3><div class="pay"><small></small></div></div><p class="t-emp">Betty Layward Primary School</p><p class="where">Hackney</p><p class="t-note">Part-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/teacher-of-business-studies-cross-site-teaching-canterbury-campus-and-lavender-campus" rel="nofollow noopener" style="color:inherit">Teacher of Business Studies - Cross site teaching</a></h3><div class="pay"><small></small></div></div><p class="t-emp">Canterbury Campus and Lavender Campus</p><p class="where">Morden, Merton</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/pastoral-support-assistant-saint-john-bosco-college" rel="nofollow noopener" style="color:inherit">Pastoral Support Assistant</a></h3><div class="pay"><small>£35,493 a year</small></div></div><p class="t-emp">Saint John Bosco College</p><p class="where">Wandsworth</p><p class="t-note">Part-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://teaching-vacancies.service.gov.uk/jobs/senior-it-technician-the-latymer-school" rel="nofollow noopener" style="color:inherit">Senior IT Technician</a></h3><div class="pay"><small>Pay: Scale 6, point 18 - 22</small></div></div><p class="t-emp">The Latymer School</p><p class="where">Enfield</p><p class="t-note">Full-time · Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://beta.jobs.nhs.uk/candidate/jobadvert/A3680-26-00000" rel="nofollow noopener" style="color:inherit">Clinical Pharmacist</a></h3><div class="pay"><small>£58,300 to £65,785 a year</small></div></div><p class="t-emp">Spring Grove Medical Practice</p><p class="where">Isleworth, Hounslow</p><p class="t-note">Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://beta.jobs.nhs.uk/candidate/jobadvert/E0115-0053635" rel="nofollow noopener" style="color:inherit">Lead Production Pharmacist</a></h3><div class="pay"><small>Pay: Negotiable</small></div></div><p class="t-emp">HCA Healthcare UK</p><p class="where">Westminster</p><p class="t-note">Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://beta.jobs.nhs.uk/candidate/jobadvert/C9293-26-00021" rel="nofollow noopener" style="color:inherit">Locum Cons Radiologist in Cardiothoracic, MSK and General Radiology</a></h3><div class="pay"><small>£113,565 to £150,569 a year</small></div></div><p class="t-emp">Homerton Healthcare NHS Foundation Trust</p><p class="where">Homerton, Hackney</p><p class="t-note">Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://beta.jobs.nhs.uk/candidate/jobadvert/C9213-26-00037" rel="nofollow noopener" style="color:inherit">Band 6 Rotational Paediatric Physiotherapist</a></h3><div class="pay"><small>£47,951 to £56,863 a year</small></div></div><p class="t-emp">King&#x27;s College Hospital NHS Foundation Trust</p><p class="where">Lambeth</p><p class="t-note">Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://beta.jobs.nhs.uk/candidate/jobadvert/C9213-26-00036" rel="nofollow noopener" style="color:inherit">Senior Dental Officer</a></h3><div class="pay"><small>£84,781 to £99,163 a year</small></div></div><p class="t-emp">King&#x27;s College Hospital NHS Foundation Trust</p><p class="where">Lambeth</p><p class="t-note">Live advert. Posted 25 Nov 2026.</p></div></article><article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title"><a href="https://beta.jobs.nhs.uk/candidate/jobadvert/C9213-26-00038" rel="nofollow noopener" style="color:inherit">Customer Care Assistant</a></h3><div class="pay"><small>£31,554 to £33,270 a year</small></div></div><p class="t-emp">King&#x27;s College Hospital NHS Foundation Trust</p><p class="where">Lambeth</p><p class="t-note">Live advert. Posted 25 Nov 2026.</p></div></article><!--/JOBS--></div>
     <div class="morewrap"><button class="apply alt" type="button" id="more" hidden>Show more jobs</button></div>
+    <div class="quick" id="quick" aria-live="polite"></div>
     <form class="alerts" id="alerts" hidden novalidate>
       <div class="a-text"><h2>Get new London jobs by email</h2><button class="qtoggle" type="button" id="aopen" aria-controls="aform" aria-expanded="false">Sign up for job emails</button><p class="sub">Choose the jobs and areas you want, leave your email, and we'll send you new jobs. Free, and you can unsubscribe at any time.</p></div>
       <div class="a-form" id="aform">
@@ -726,7 +760,7 @@ function card(j){
     +'</div></article>';
 }
 delete state.listOpen;
-const tipsOpen=()=>typeof state.tips==='boolean'?state.tips:!(window.matchMedia&&matchMedia('(max-width:760px)').matches);
+const tipsOpen=()=>typeof state.tips==='boolean'?state.tips:false;
 el('quick').addEventListener('click',e=>{const b=e.target.closest('.qtoggle');if(!b)return;state.tips=!tipsOpen();render(true);const t=el('quick').querySelector('.qtoggle');if(t)t.focus()});
 function render(keepLimit){
   if(!keepLimit)limit=30;
@@ -768,6 +802,7 @@ function render(keepLimit){
     f.querySelectorAll('input[name=ai]').forEach(x=>x.checked=x.dataset.k===state.group);
     f.querySelectorAll('input[name=aa]').forEach(x=>x.checked=x.dataset.k===state.region);}}
   el('listtoggle').textContent=lo?'Hide jobs':'Show jobs ('+shown.length+')';el('listtoggle').setAttribute('aria-expanded',String(lo));el('list').hidden=!lo;
+  {const g=el('go'),n=shown.length;if(g)g.textContent=n?'Find '+n.toLocaleString('en-GB')+(n===1?' job':' jobs'):'No jobs match';}
   if(!lo){mb.hidden=true;return}
   if(shown.length){
     el('list').innerHTML=shown.slice(0,limit).map(card).join('');
@@ -830,6 +865,8 @@ function credit(){
 el('borough').addEventListener('change',e=>{state.borough=e.target.value;render()});
 el('sort').addEventListener('change',e=>{state.sort=e.target.value;render()});
 el('q').addEventListener('input',e=>{state.q=e.target.value.trim();render()});
+el('go').addEventListener('click',()=>{if(state.listOpen===false){state.listOpen=true;render(true)}const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;el('count').scrollIntoView({behavior:still?'auto':'smooth',block:'start'})});
+el('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();el('go').click()}});
 fillBoroughs();render();
 if(POST_JOB_URL){document.querySelectorAll('.postlink').forEach(a=>a.href=POST_JOB_URL);document.querySelectorAll('.postjob').forEach(e=>e.hidden=false)}
 fetch(ONSITE?'/feed.json':'feed.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{if(d)addFeed(d)}).catch(()=>{}).finally(()=>{feedReady=true;render(true);credit()});
