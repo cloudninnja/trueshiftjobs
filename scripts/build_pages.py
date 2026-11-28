@@ -346,7 +346,7 @@ def build_page(base, p, borough_jobs=None):
     return out
 
 
-LOGO = ('<svg viewBox="0 0 56 56" width="34" height="34" aria-hidden="true"><rect width="56" height="56" rx="14" fill="#22C55E"/>'
+LOGO = ('<svg viewBox="0 0 56 56" width="42" height="42" aria-hidden="true"><rect width="56" height="56" rx="14" fill="#22C55E"/>'
         '<path d="M16 29l8 8 16-18" fill="none" stroke="#0A2540" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
 
 
@@ -386,7 +386,7 @@ body{margin:0;font:18px/1.65 'Hanken Grotesk',system-ui,sans-serif;background:#0
 a{color:#8fd3ff}
 .wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
 header{padding:22px 0}
-.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font:700 24px 'Space Grotesk','Hanken Grotesk',sans-serif}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font:700 30px 'Space Grotesk','Hanken Grotesk',sans-serif}
 .logo span{color:#22C55E}
 h1{font-weight:600;font-size:clamp(30px,4vw,44px);line-height:1.15;margin:20px 0 18px}
 h2{font-weight:600;font-size:clamp(22px,2.4vw,28px);margin:40px 0 14px}
