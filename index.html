@@ -331,7 +331,9 @@ header.band{padding-top:clamp(18px,2.4vw,32px)}
 @media(min-width:1100px){.whohead{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:center}.whohead .chips{display:contents}.whohead>.who-q{margin:0}.whohead .chip[data-g="Students"]{order:1}.whohead .chip[data-g="Apprentices"]{order:2}.whohead .chip[data-g="Newcomers"]{order:3}.whohead .chip[data-g="Graduates"]{order:4}.whohead .chip[data-g="Parents"]{order:5}.whohead .chip[data-g="Experienced"]{order:6}.whohead .chip[data-g="All"]{order:7}.who .chips .chip{justify-content:center;text-align:center;white-space:nowrap;min-width:0}}
 .logo-word{font-size:30px}.logo-mark{width:42px;height:42px}.logo{gap:12px}
 @media(max-width:600px){.logo-word{font-size:24px}.logo-mark{width:36px;height:36px}}
-@media(min-width:861px){.quick:not(.closed){grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:16px 24px}}
+@media(min-width:1200px){.quick:not(.closed){grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:16px 24px}}
+@media(max-width:1199px){.quick:not(.closed){grid-template-columns:minmax(0,1fr)}}
+.quick .steps{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
 @media(min-width:1200px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mapcol{max-width:none;justify-self:stretch}}
 @media(min-width:1000px){footer .wrap{columns:2 440px;column-gap:64px}footer p{max-width:none;break-inside:avoid}footer .footlinks,footer .wrap>p:last-child{column-span:all}footer .footlinks{margin-top:14px;padding-top:14px;border-top:1px solid #234a74}}
 main h2.count{font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0}
