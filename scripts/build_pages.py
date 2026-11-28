@@ -343,22 +343,77 @@ def build_page(base, p, borough_jobs=None):
         out = put_jobs(out, borough_jobs)
     elif p.get("group"):
         out = put_jobs(out, [j for j in JOBS if p["group"] in groups(j)])
-    guide = ('<section class="band info seo" id="guide">\n  <div class="wrap">\n    <h2>%s</h2>\n%s\n'
-             '    <p><a href="/">See all London jobs</a></p>\n  </div>\n</section>\n\n'
-             % (esc(p["heading"]), "\n".join("    <p>%s</p>" % b for b in p["body"])))
-    marker = '<section class="band info" id="checks">'
-    assert marker in out
-    fq = FAQS.get(p.get("group") or "")
-    if fq:
-        schema = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for q, a in fq["q"]]}
-        items = "".join("<details><summary>%s</summary><p>%s</p></details>" % (q, a) for q, a in fq["q"])
-        out = out.replace('<section class="band info" id="sfaq" hidden>', '<section class="band info" id="sfaq" data-g="%s">' % p["group"], 1)
-        out = out.replace('<h2 id="faqh"></h2>', '<h2 id="faqh">%s</h2>' % esc(fq["h"]), 1)
-        out = out.replace('<div class="faq" id="faqlist"></div>', '<div class="faq" id="faqlist">%s</div>' % items, 1)
-        out = out.replace("</head>", '<script type="application/ld+json">%s</script>\n</head>' % json.dumps(schema, ensure_ascii=False), 1)
-    out = out.replace(marker, guide + marker, 1)
     return out
+
+
+LOGO = ('<svg viewBox="0 0 56 56" width="34" height="34" aria-hidden="true"><rect width="56" height="56" rx="14" fill="#22C55E"/>'
+        '<path d="M16 29l8 8 16-18" fill="none" stroke="#0A2540" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+
+
+def guide_page(p):
+    """Full guide for one audience (how it works + common questions), opened from 'Show more details' in the tips box."""
+    url = "%s/jobs/%s/guide/" % (SITE, p["slug"])
+    fq = FAQS.get(p["group"]) or {"h": "", "q": []}
+    schema = ""
+    if fq["q"]:
+        schema = '<script type="application/ld+json">%s</script>' % json.dumps({
+            "@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+                {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}}
+                for q, a in fq["q"]]}, ensure_ascii=False)
+    body = "\n".join("<p>%s</p>" % x for x in p["body"])
+    faq = "".join("<details><summary>%s</summary><p>%s</p></details>" % (q, a) for q, a in fq["q"])
+    return GUIDE_HTML % {
+        "h1": esc(p["heading"]), "meta": esc(p["description"]), "url": url, "schema": schema, "logo": LOGO,
+        "body": body, "faqh": ("<h2>%s</h2>" % esc(fq["h"])) if fq["q"] else "", "faq": faq,
+        "slug": p["slug"], "jobs": esc(p["h1"][0].lower() + p["h1"][1:]), "cf": CF}
+
+
+GUIDE_HTML = """<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="any"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>%(h1)s | TrueShift Jobs</title>
+<meta name="description" content="%(meta)s">
+<link rel="canonical" href="%(url)s">
+%(schema)s
+<style>
+@font-face{font-family:'Hanken Grotesk';font-weight:400;font-display:swap;src:url(/fonts/hanken-grotesk-400.woff2) format('woff2')}
+@font-face{font-family:'Hanken Grotesk';font-weight:600;font-display:swap;src:url(/fonts/hanken-grotesk-600.woff2) format('woff2')}
+@font-face{font-family:'Space Grotesk';font-weight:700;font-display:swap;src:url(/fonts/space-grotesk-700.woff2) format('woff2')}
+body{margin:0;font:18px/1.65 'Hanken Grotesk',system-ui,sans-serif;background:#0a2540;color:#fff}
+a{color:#8fd3ff}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(5vw,16px)}
+header{padding:22px 0}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;color:#fff;font:700 24px 'Space Grotesk','Hanken Grotesk',sans-serif}
+.logo span{color:#22C55E}
+h1{font-weight:600;font-size:clamp(30px,4vw,44px);line-height:1.15;margin:20px 0 18px}
+h2{font-weight:600;font-size:clamp(22px,2.4vw,28px);margin:40px 0 14px}
+.body p{color:#c5ddec;max-width:75ch}.body b{color:#fff}
+.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%%,420px),1fr));gap:12px 20px;align-items:start}
+details{background:#11335a;border:1px solid #2f5b88;border-radius:12px;padding:0 18px}
+summary{cursor:pointer;font-weight:600;padding:14px 0;font-size:18px}
+details p{margin:0 0 16px;color:#c5ddec}
+.back{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;background:#8fd3ff;color:#0a2540;font-weight:700;text-decoration:none;margin:36px 0 56px}
+a:focus-visible,summary:focus-visible{outline:3px solid #8fd3ff;outline-offset:3px}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="logo" href="/">%(logo)s<b>TrueShift <span>Jobs</span></b></a></header>
+<main class="wrap">
+<h1>%(h1)s</h1>
+<div class="body">
+%(body)s
+</div>
+%(faqh)s
+<div class="faq">%(faq)s</div>
+<a class="back" href="/jobs/%(slug)s/">See %(jobs)s</a>
+</main>
+%(cf)s
+</body>
+</html>
+"""
 
 
 JOBS = []
@@ -393,6 +448,10 @@ def main():
         d.mkdir(parents=True, exist_ok=True)
         (d / "index.html").write_text(build_page(base, p))
         urls.append("%s/jobs/%s/" % (SITE, p["slug"]))
+        g = d / "guide"
+        g.mkdir(exist_ok=True)
+        (g / "index.html").write_text(guide_page(p))
+        urls.append("%s/jobs/%s/guide/" % (SITE, p["slug"]))
         print("built /jobs/%s/ (%d words)" % (p["slug"], words))
     cats = categories(base)
     for b in sorted(BOROUGH_REGION):

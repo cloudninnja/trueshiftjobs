@@ -314,6 +314,22 @@ main .alerts.closed .a-text #aopen{min-height:44px;padding:0 22px;font-size:16px
 header.band{padding-top:clamp(18px,2.4vw,32px)}
 @media(min-width:761px){.reg,.rall{height:44px}.regions{gap:5px}.who.finder{margin-top:20px}}
 .counthead{margin:14px 0 10px}
+.quick p.sub{font-size:17px}
+.qbtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.qbtns .qtoggle{margin-top:0}
+.qmore{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:999px;background:var(--sky);color:var(--ink);font-size:15px;font-weight:700;text-decoration:none}
+.qmore:hover{background:#b8e4ff}
+.qmore:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.quick .steps li{font-size:17px;line-height:1.5;padding:14px 16px}
+.quick .steps b{font-size:18px}
+@media(max-width:600px){.quick .steps li{font-size:16px;padding:12px 14px}.quick .steps b{font-size:17px}}
+@media(min-width:1100px){.seo .wrap{columns:3 440px;column-gap:56px}.seo h2{column-span:all;margin-bottom:12px}.seo .wrap>*{break-inside:avoid}.seo p{max-width:none;margin-top:0}}
+.t-head .pay{flex:0 0 auto}.t-head .t-title{flex:1 1 auto;min-width:0}.pay small{white-space:nowrap}
+@media(min-width:1800px){body{zoom:1.1}}
+@media(min-width:2400px){body{zoom:1.2}}
+.who > .who-q{font-size:clamp(19px,1.4vw,24px);margin-bottom:14px}
+.who .chips{gap:10px}
+.who .chips .chip{font-size:clamp(16px,1.15vw,20px);min-height:clamp(46px,3.2vw,56px);padding:0 clamp(14px,1.3vw,24px);border-width:1.5px}
+@media(min-width:1100px){.who .chips .chip{flex:1 1 auto;justify-content:center;text-align:center}}
 main h2.count{font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0}
 .sitelinks .sm{display:none}
 @media(max-width:600px){.sitelinks .lg{display:none}.sitelinks .sm{display:inline}.sitebar{gap:4px 16px;margin-bottom:14px}.sitelinks{gap:0 18px;font-size:16px}.sitelinks a{min-height:40px}}
@@ -452,13 +468,6 @@ main h2.count{font-size:16px;font-weight:400;line-height:1.4;letter-spacing:0}
     </div>
   </div>
   </details>
-  </div>
-</section>
-
-<section class="band info" id="sfaq" hidden>
-  <div class="wrap">
-    <h2 id="faqh"></h2>
-    <div class="faq" id="faqlist"></div>
   </div>
 </section>
 
@@ -766,6 +775,7 @@ function card(j){
     +'</div></article>';
 }
 delete state.listOpen;
+const GUIDES={Students:'students',Newcomers:'new-to-the-uk',Apprentices:'apprenticeships',Graduates:'graduates',Parents:'parents-returning-to-work',Experienced:'experienced-professionals'};
 const tipsOpen=()=>typeof state.tips==='boolean'&&state.tipsGroup===state.group?state.tips:state.group!=='All';
 el('quick').addEventListener('click',e=>{const b=e.target.closest('.qtoggle');if(!b)return;state.tips=!tipsOpen();state.tipsGroup=state.group;render(true);const t=el('quick').querySelector('.qtoggle');if(t)t.focus()});
 function render(keepLimit){
@@ -786,12 +796,11 @@ function render(keepLimit){
   else if(state.group==='Experienced'){const base=jobs.filter(j=>matches(j,false,false,true));
     const btns=CATS.map(c=>[c[0],c[1],base.filter(j=>catOf(j)===c[0]).length]).filter(c=>c[2]>0||state.cat===c[0]).sort((a,b)=>b[2]-a[2]).map(c=>'<button class="stype" type="button" data-cat="'+c[0]+'" aria-pressed="'+(state.cat===c[0])+'">'+c[1]+' <span>'+c[2]+'</span></button>').join('');
     if(btns)qx='<div class="stypes" role="group" aria-label="Job categories"><p class="stl">Job categories</p>'+btns+'</div>'}
-  const fq=FAQS[state.group];el('sfaq').hidden=!fq;
-  if(fq&&el('sfaq').dataset.g!==state.group){el('sfaq').dataset.g=state.group;el('faqh').textContent=fq.h;el('faqlist').innerHTML=fq.q.map(x=>'<details><summary>'+x[0]+'</summary><p>'+x[1]+'</p></details>').join('')}
   el('quick').classList.toggle('st',!!QUICK[state.group]&&state.group!=='All'&&state.group!=='Saved');
   el('types').innerHTML=qx;
   const tOpen=tipsOpen();el('quick').classList.toggle('closed',!tOpen);
-  el('quick').innerHTML='<div><h2>'+qk.h+'</h2>'+(tOpen?'<p class="sub">'+qk.p+'</p>':'')+(tOpen?'<button class="qtoggle" type="button" aria-expanded="true" aria-controls="qsteps">Hide tips</button>':'')+'</div>'+(tOpen?'':'<button class="qtoggle" type="button" aria-expanded="false" aria-controls="qsteps">Show '+qk.s.length+' tips</button>')+'<ol class="steps" id="qsteps">'+qk.s.map(s=>'<li><b>'+s[0]+'</b>'+s[1]+'</li>').join('')+'</ol>';
+  el('quick').innerHTML='<div><h2>'+qk.h+'</h2>'+(tOpen?'<p class="sub">'+qk.p+'</p>':'')+(tOpen?'<div class="qbtns"><button class="qtoggle" type="button" aria-expanded="true" aria-controls="qsteps">Hide tips</button>'+(GUIDES[state.group]?'<a class="qmore" href="#'+'" data-guide="'+GUIDES[state.group]+'" target="_blank" rel="noopener" aria-label="Show more details (opens in a new tab)">Show more details</a>':'')+'</div>':'')+'</div>'+(tOpen?'':'<button class="qtoggle" type="button" aria-expanded="false" aria-controls="qsteps">Show '+qk.s.length+' tips</button>')+'<ol class="steps" id="qsteps">'+qk.s.map(s=>'<li><b>'+s[0]+'</b>'+s[1]+'</li>').join('')+'</ol>';
+  el('quick').querySelectorAll('a[data-guide]').forEach(a=>a.setAttribute('href','/jobs/'+a.dataset.guide+'/guide/'));
   el('q').value=state.q;el('sort').value=state.sort;el('jtype').value=state.jtype||'All';
   el('level').hidden=state.group!=='Apprentices';el('cat').hidden=state.group!=='Experienced';el('cat').value=state.cat||'All';el('level').value=state.level||'All';
   const shown=jobs.filter(j=>matches(j,false)).sort((a,b)=>state.sort==='pay'?payNum(b)-payNum(a):String(dateOf(b)).localeCompare(String(dateOf(a))));
