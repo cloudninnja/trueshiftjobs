@@ -240,7 +240,10 @@ def job_schema(j):
     desc = "".join("<p>%s</p>" % esc(x) for x in re.split(r"\n+", j.get("description") or j.get("about") or j.get("title")) if x.strip())
     addr = {"@type": "PostalAddress", "addressLocality": j.get("area") or j.get("borough"),
             "addressRegion": "London", "addressCountry": "GB"}
-    if UK_POSTCODE.match(j.get("area") or ""):
+    if j.get("postcode"):
+        addr["postalCode"] = j["postcode"]
+        addr["addressLocality"] = j.get("borough")
+    elif UK_POSTCODE.match(j.get("area") or ""):
         addr["postalCode"] = j["area"]
         addr["addressLocality"] = j.get("borough")
     org = {"@type": "Organization", "name": j.get("employer")}
@@ -321,6 +324,46 @@ table{border-collapse:collapse;margin:0 0 20px}th{text-align:left;padding:4px 18
        "url": url, "schema": job_schema(j), "h1": esc(j.get("title")), "emp": esc(j.get("employer")), "rows": rows,
        "apply_html": ('<a class="apply" href="%s" rel="noopener">%s</a>' % (esc(apply), apply_label)) if apply else "",
        "desc": desc or "<p>See the advert for full details.</p>", "bslug": slug(j.get("borough") or ""), "borough": esc(j.get("borough") or "London")}
+
+
+MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July",
+                                      "August", "September", "October", "November", "December"], 1)}
+
+
+def checked_jobs(base):
+    m = re.search(r'<script id="jobs-data"[^>]*>(.*?)</script>', base, re.S)
+    try:
+        jobs = json.loads(m.group(1)) if m else []
+    except ValueError:
+        return []
+    today = dt.date.today()
+    out = []
+    for j in jobs:
+        c = re.search(r"Closes (?:tonight, )?(\d{1,2}) (%s) (\d{4})" % "|".join(MONTHS), j.get("notes") or "")
+        closes = dt.date(int(c.group(3)), MONTHS[c.group(2)], int(c.group(1))) if c else None
+        if closes and closes < today:
+            continue
+        j = dict(j, closes=closes.isoformat() if closes else None)
+        pc = re.search(r"\b([A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2})\b", j.get("area") or "")
+        if pc:
+            j["postcode"] = pc.group(1)
+        key = "%s %s %s" % (j.get("title"), j.get("employer"), j.get("borough"))
+        tail = re.sub(r"[^a-z0-9]", "", (j.get("link") or "").lower())[-6:]
+        j["page"] = "/job/%s-%s/" % (slug(key)[:80].strip("-"), tail)
+        j["description"] = "\n".join(x for x in (
+            j.get("notes"),
+            "Hours: %s." % j["hours"] if j.get("hours") else "",
+            "Suits: %s." % j["bestFor"] if j.get("bestFor") else "") if x)
+        out.append(j)
+    return out
+
+
+def checked_page(j):
+    page = employer_page(j)
+    page = page.replace("This job was posted directly by the employer and checked against our rules before going live.",
+                        "This job passed %s of our automatic checks. Apply on the employer's or job site's own advert, and always read it in full before you apply." % esc(j.get("checks") or "8/8"))
+    page = page.replace("Apply now</a>", "Apply on the advert</a>", 1)
+    return page
 
 
 def build_page(base, p, borough_jobs=None):
@@ -504,6 +547,16 @@ def main():
         (d / "index.html").write_text(employer_page(j))
         urls.append(SITE + j["page"])
     print("built %d employer job pages" % len(emp))
+    cj_dir = ROOT / "job"
+    if cj_dir.exists():
+        shutil.rmtree(cj_dir)  # closed jobs disappear with their pages
+    cj = checked_jobs(base)
+    for j in cj:
+        d = ROOT / j["page"].strip("/")
+        d.mkdir(parents=True, exist_ok=True)
+        (d / "index.html").write_text(checked_page(j))
+        urls.append(SITE + j["page"])
+    print("built %d checked job pages" % len(cj))
     today = dt.date.today().isoformat()
     sm = ['<?xml version="1.0" encoding="UTF-8"?>',
           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']

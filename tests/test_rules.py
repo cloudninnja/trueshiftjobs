@@ -37,3 +37,22 @@ def test_weekly_email_hides_senior_jobs_from_entry_emails():
 
 def test_rules_version_is_set():
     assert isinstance(feed.RULES_VERSION, int) and feed.RULES_VERSION >= 9
+
+
+def test_checked_job_pages_have_valid_jobposting():
+    import datetime as dt, json, re, sys, pathlib
+    sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "scripts"))
+    import build_pages as bp
+    base = (pathlib.Path(__file__).resolve().parents[1] / "index.html").read_text()
+    jobs = bp.checked_jobs(base)
+    assert jobs, "no checked jobs found"
+    pages = set()
+    for j in jobs:
+        assert j["page"].startswith("/job/") and j["page"] not in pages
+        pages.add(j["page"])
+        d = json.loads(bp.job_schema(j).replace("<\\/", "</"))
+        for k in ("title", "description", "datePosted", "validThrough", "hiringOrganization", "jobLocation"):
+            assert d.get(k), (k, j["title"])
+        assert d["validThrough"][:10] >= dt.date.today().isoformat()
+        page = bp.checked_page(j)
+        assert "posted directly by the employer" not in page
