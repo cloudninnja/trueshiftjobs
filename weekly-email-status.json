@@ -1,5 +1,5 @@
 {
- "date": "2026-11-25",
+ "date": "2026-11-30",
  "confirmedSubscribers": 2,
  "subscribersByType": {
   "Student jobs": 1,
@@ -10,8 +10,8 @@
   "Jobs for parents returning to work": 0,
   "All jobs": 0
  },
- "oldDraftsRemoved": 0,
- "newJobsThisWeek": 2041,
+ "oldDraftsRemoved": 2,
+ "newJobsThisWeek": 3633,
  "drafts": {
   "Student jobs": "draft ready",
   "Professional jobs": "draft ready"
