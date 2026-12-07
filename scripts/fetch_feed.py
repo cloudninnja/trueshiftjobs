@@ -45,8 +45,10 @@ MIN_HOURLY = 12.71        # National Living Wage, 21 and over, from 1 April 2026
 APPRENTICE_HOURLY = 8.00  # apprentice rate from 1 April 2026
 UA = "TrueShiftJobs/1.0 (+https://trueshiftjobs.com)"
 
-REED_PAGES = int(os.environ.get("REED_PAGES", "1"))      # 100 jobs a page
-ADZUNA_PAGES = int(os.environ.get("ADZUNA_PAGES", "1"))  # 50 jobs a page
+REED_PAGES = int(os.environ.get("REED_PAGES", "1"))      # 100 jobs a page (full-time)
+REED_PT_PAGES = int(os.environ.get("REED_PT_PAGES", "3"))  # 100 jobs a page (part-time, per borough)
+ADZUNA_PAGES = int(os.environ.get("ADZUNA_PAGES", "4"))  # 50 jobs a page, per region
+STUDENT_WORDS = "student weekend evening saturday sunday flexible casual seasonal christmas"
 TV_MAX_PAGES = int(os.environ.get("TV_MAX_PAGES", "120"))
 CAREERJET_PAGES = int(os.environ.get("CAREERJET_PAGES", "2"))  # per borough, 100 a page
 NHS_MAX_PAGES = int(os.environ.get("NHS_MAX_PAGES", "400"))  # 10 jobs a page
@@ -649,7 +651,7 @@ def fetch_reed(key, status):
     raw, fetched = {}, 0
     for borough in BOROUGH_REGION:
         for jt, flag in (("Part-time", "partTime"), ("Full-time", "fullTime")):
-            for p in range(REED_PAGES):
+            for p in range(REED_PT_PAGES if flag == "partTime" else REED_PAGES):
                 q = urllib.parse.urlencode({
                     "locationName": borough + ", London", "distanceFromLocation": 2,
                     flag: "true", "resultsToTake": 100, "resultsToSkip": p * 100})
@@ -669,6 +671,20 @@ def fetch_reed(key, status):
                 time.sleep(0.4)
                 if len(results) < 100:
                     break
+    for borough in BOROUGH_REGION:  # student jobs borough by borough (same rules as every other job)
+        q = urllib.parse.urlencode({"keywords": "student", "locationName": borough + ", London",
+                                    "distanceFromLocation": 3, "resultsToTake": 100})
+        try:
+            res = http_json("https://www.reed.co.uk/api/1.0/search?" + q, headers={"Authorization": auth})
+        except urllib.error.HTTPError as e:
+            status.setdefault("errors", []).append("%s student: HTTP %s" % (borough, e.code))
+            continue
+        results = res.get("results") or []
+        fetched += len(results)
+        for r in results:
+            if r.get("jobId") not in raw:
+                raw[r.get("jobId")] = (r, "Part-time" if re.search(r"part[- ]?time", str(r.get("jobTitle")) + " " + str(r.get("jobDescription")), re.I) else "", borough)
+        time.sleep(0.4)
     for borough in BOROUGH_REGION:  # apprenticeships borough by borough, so vague "London" adverts get a best guess
         q = urllib.parse.urlencode({"keywords": "apprentice", "locationName": borough + ", London",
                                     "distanceFromLocation": 2, "resultsToTake": 100})
@@ -745,6 +761,17 @@ def fetch_adzuna(app_id, app_key, status):
             time.sleep(0.5)
             if len(results) < 50:
                 break
+    for region in REGIONS:  # part-time student-friendly jobs, region by region
+        q = urllib.parse.urlencode({
+            "app_id": app_id, "app_key": app_key, "results_per_page": 50, "part_time": 1,
+            "where": region + " London", "max_days_old": MAX_AGE_DAYS, "sort_by": "date",
+            "what_or": STUDENT_WORDS, "content-type": "application/json"})
+        try:
+            res = http_json("https://api.adzuna.com/v1/api/jobs/gb/search/1?" + q)
+            raw.extend(res.get("results") or [])
+        except urllib.error.HTTPError as e:
+            status.setdefault("errors", []).append("%s student search: HTTP %s" % (region, e.code))
+        time.sleep(0.5)
     for p in range(1, ADZUNA_APPRENTICE_PAGES + 1):  # apprenticeships across London
         q = urllib.parse.urlencode({
             "app_id": app_id, "app_key": app_key, "results_per_page": 50, "where": "London",

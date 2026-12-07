@@ -232,11 +232,57 @@ def borough_page(base, borough, jobs, cats, all_jobs_count):
     return out
 
 
+STUDENT_MIN = 10  # only build a borough student page when it has at least this many real jobs
+
+
+def student_slug(borough):
+    return "%s/students" % slug(borough)
+
+
+def student_boroughs(jobs):
+    out = {}
+    for b in sorted(BOROUGH_REGION):
+        here = [j for j in jobs if j.get("borough") == b and "Students" in groups(j)]
+        if len(here) >= STUDENT_MIN:
+            out[b] = here
+    return out
+
+
+def student_borough_page(base, borough, here, others):
+    region = BOROUGH_REGION[borough]
+    n = len(here)
+    pt = sum(1 for j in here if j.get("jobType") == "Part-time")
+    areas = [a for a, _ in Counter(j.get("area") for j in here if j.get("area") and not re.search(r"\d", j["area"]) and j["area"].lower() != borough.lower()).most_common(3)]
+    p = {
+        "slug": student_slug(borough), "group": "Students",
+        "title": "Student Part-time Jobs in %s, London | TrueShift Jobs" % borough,
+        "description": "%d real, still-open part-time, weekend and evening jobs for students in %s, London. Each job shown once, no scams, nothing below minimum wage." % (n, borough),
+        "h1": "Student part-time jobs in %s" % borough,
+        "lead": "%d real, still-open jobs in %s that suit students%s%s." % (
+            n, borough, (", %d of them part-time" % pt) if pt else "",
+            (", around %s" % ", ".join(areas)) if areas else ""),
+    }
+    out = build_page(base, p, borough_jobs=here)
+    out = out.replace("<script>", "<script>window.PAGE_BOROUGH=%s;window.PAGE_REGION=%s;</script>\n<script>"
+                      % (json.dumps(borough), json.dumps(region)), 1)
+    near = [b for b in others if b != borough and BOROUGH_REGION[b] == region]
+    links = '<a href="/jobs/%s/">All jobs in %s</a> · <a href="/jobs/students/">Student jobs across London</a>' % (slug(borough), esc(borough))
+    if near:
+        links += " · Nearby: " + ", ".join('<a href="/jobs/%s/">%s</a>' % (student_slug(b), esc(b)) for b in near)
+    return add_links(out, links)
+
+
+def add_links(page, links_html):
+    """A short line of links under the page intro, so people and Google can move between related pages."""
+    return re.sub(r'(<p class="lead">.*?</p>)', lambda m: m.group(1) + '\n<p class="lead-links" style="font-size:15px;margin:6px 0 14px">%s</p>' % links_html,
+                  page, count=1, flags=re.S)
+
+
 # ---------------------------------------------------------------- employer job pages
 
-def job_schema(j):
+def job_schema(j, employer_posted=True):
     posted = j.get("posted") or dt.date.today().isoformat()
-    closes = j.get("closes") or (dt.date.fromisoformat(posted) + dt.timedelta(days=30)).isoformat()
+    closes = j.get("closes")  # left out when the advert gives no closing date (Google: omit if unknown)
     desc = "".join("<p>%s</p>" % esc(x) for x in re.split(r"\n+", j.get("description") or j.get("about") or j.get("title")) if x.strip())
     addr = {"@type": "PostalAddress", "addressLocality": j.get("area") or j.get("borough"),
             "addressRegion": "London", "addressCountry": "GB"}
@@ -252,12 +298,17 @@ def job_schema(j):
     data = {
         "@context": "https://schema.org/", "@type": "JobPosting",
         "title": j.get("title"), "description": desc,
-        "datePosted": posted, "validThrough": closes + "T23:59",
+        "datePosted": posted,
         "employmentType": "PART_TIME" if j.get("jobType") == "Part-time" else "FULL_TIME",
         "hiringOrganization": org,
         "jobLocation": {"@type": "Place", "address": addr},
         "directApply": False,
     }
+    if closes:
+        data["validThrough"] = closes + "T23:59"
+    if not employer_posted:
+        # Google: "Only employers can provide baseSalary", so jobs we found elsewhere show pay on the page only.
+        return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
     amt = None
     unit = None
     if j.get("pay"):
@@ -276,7 +327,7 @@ def job_schema(j):
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
 
-def employer_page(j):
+def employer_page(j, employer_posted=True):
     url = SITE + j["page"]
     title = "%s at %s, %s | TrueShift Jobs" % (j.get("title"), j.get("employer"), j.get("borough"))
     apply = j.get("link") or ""
@@ -321,7 +372,7 @@ table{border-collapse:collapse;margin:0 0 20px}th{text-align:left;padding:4px 18
 </body>
 </html>
 """ % {"cf": CF, "title": esc(title), "meta": esc(("%s at %s in %s, London. %s" % (j.get("title"), j.get("employer"), j.get("borough"), j.get("about") or ""))[:155]),
-       "url": url, "schema": job_schema(j), "h1": esc(j.get("title")), "emp": esc(j.get("employer")), "rows": rows,
+       "url": url, "schema": job_schema(j, employer_posted), "h1": esc(j.get("title")), "emp": esc(j.get("employer")), "rows": rows,
        "apply_html": ('<a class="apply" href="%s" rel="noopener">%s</a>' % (esc(apply), apply_label)) if apply else "",
        "desc": desc or "<p>See the advert for full details.</p>", "bslug": slug(j.get("borough") or ""), "borough": esc(j.get("borough") or "London")}
 
@@ -359,7 +410,7 @@ def checked_jobs(base):
 
 
 def checked_page(j):
-    page = employer_page(j)
+    page = employer_page(j, employer_posted=False)
     page = page.replace("This job was posted directly by the employer and checked against our rules before going live.",
                         "This job passed %s of our automatic checks. Apply on the employer's or job site's own advert, and always read it in full before you apply." % esc(j.get("checks") or "8/8"))
     page = page.replace("Apply now</a>", "Apply on the advert</a>", 1)
@@ -528,12 +579,32 @@ def main():
         urls.append("%s/jobs/%s/guide/" % (SITE, p["slug"]))
         print("built /jobs/%s/ (%d words)" % (p["slug"], words))
     cats = categories(base)
+    sb = student_boroughs(JOBS)
     for b in sorted(BOROUGH_REGION):
         d = ROOT / "jobs" / slug(b)
         d.mkdir(parents=True, exist_ok=True)
-        (d / "index.html").write_text(borough_page(base, b, JOBS, cats, len(JOBS)))
+        page = borough_page(base, b, JOBS, cats, len(JOBS))
+        if b in sb:
+            page = add_links(page, '<a href="/jobs/%s/">%d student jobs in %s</a>' % (student_slug(b), len(sb[b]), esc(b)))
+        (d / "index.html").write_text(page)
         urls.append("%s/jobs/%s/" % (SITE, slug(b)))
     print("built %d borough pages" % len(BOROUGH_REGION))
+    for b, here in sb.items():
+        d = ROOT / "jobs" / slug(b) / "students"
+        if d.exists():
+            shutil.rmtree(d)
+        d.mkdir(parents=True)
+        (d / "index.html").write_text(student_borough_page(base, b, here, sb))
+        urls.append("%s/jobs/%s/" % (SITE, student_slug(b)))
+    for b in BOROUGH_REGION:  # a borough that drops below the minimum loses its student page
+        d = ROOT / "jobs" / slug(b) / "students"
+        if b not in sb and d.exists():
+            shutil.rmtree(d)
+    if sb:
+        stu = ROOT / "jobs" / "students" / "index.html"
+        stu.write_text(add_links(stu.read_text(), "Student jobs by borough: " + ", ".join(
+            '<a href="/jobs/%s/">%s</a>' % (student_slug(b), esc(b)) for b in sb)))
+    print("built %d borough student pages (boroughs with %d+ student jobs)" % (len(sb), STUDENT_MIN))
     for info in ("about", "contact", "privacy", "cookies", "terms", "accessibility", "data-sources", "advertise"):
         if (ROOT / info / "index.html").exists():
             urls.append("%s/%s/" % (SITE, info))
