@@ -50,9 +50,13 @@ def test_checked_job_pages_have_valid_jobposting():
     for j in jobs:
         assert j["page"].startswith("/job/") and j["page"] not in pages
         pages.add(j["page"])
-        d = json.loads(bp.job_schema(j).replace("<\\/", "</"))
-        for k in ("title", "description", "datePosted", "validThrough", "hiringOrganization", "jobLocation"):
+        d = json.loads(bp.job_schema(j, employer_posted=False).replace("<\\/", "</"))
+        for k in ("title", "description", "datePosted", "hiringOrganization", "jobLocation"):
             assert d.get(k), (k, j["title"])
-        assert d["validThrough"][:10] >= dt.date.today().isoformat()
+        if j.get("closes"):  # Google: give validThrough only when the advert has a closing date
+            assert d["validThrough"][:10] >= dt.date.today().isoformat()
+        else:
+            assert "validThrough" not in d
+        assert "baseSalary" not in d, "only employers can provide baseSalary"
         page = bp.checked_page(j)
         assert "posted directly by the employer" not in page
