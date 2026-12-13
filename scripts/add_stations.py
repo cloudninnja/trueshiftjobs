@@ -27,6 +27,9 @@ def get_json(url, body=None):
 
 
 def postcode_of(job):
+    """The job's full postcode, or '' when the location is only approximate."""
+    if job.get("approx") or re.search(r"\barea\b", str(job.get("area") or ""), re.I):
+        return ""
     m = POSTCODE.search(str(job.get("postcode") or job.get("area") or "").upper())
     return m.group(1) + m.group(2) if m else ""
 
