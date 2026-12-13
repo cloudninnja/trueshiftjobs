@@ -10,6 +10,7 @@ import html
 import json
 import pathlib
 import re
+import urllib.parse
 import shutil
 import sys
 from collections import Counter
@@ -402,6 +403,13 @@ def job_schema(j, employer_posted=True):
     return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
 
 
+def report_link(j):
+    q = urllib.parse.quote
+    return "mailto:hello@trueshiftjobs.com?subject=%s&body=%s" % (
+        q("Report job: %s at %s" % (j.get("title"), j.get("employer"))),
+        q("Job link: %s\n\nWhat is wrong with it? " % (j.get("link") or "")))
+
+
 def employer_page(j, employer_posted=True):
     url = SITE + j["page"]
     title = "%s at %s, %s | TrueShift Jobs" % (j.get("title"), j.get("employer"), j.get("borough"))
@@ -441,12 +449,13 @@ table{border-collapse:collapse;margin:0 0 20px}th{text-align:left;padding:4px 18
 %(apply_html)s
 <div class="box">%(desc)s</div>
 <p class="note">This job was posted directly by the employer and checked against our rules before going live. Never pay a fee to apply for a job.</p>
+<p class="note"><a href="%(report)s">Report this job</a></p>
 <p><a href="/jobs/%(bslug)s/">More jobs in %(borough)s</a> · <a href="/">All London jobs</a></p>
 </main>
 %(cf)s
 </body>
 </html>
-""" % {"cf": CF, "title": esc(title), "meta": esc(("%s at %s in %s, London. %s" % (j.get("title"), j.get("employer"), j.get("borough"), j.get("about") or ""))[:155]),
+""" % {"cf": CF, "report": esc(report_link(j)), "title": esc(title), "meta": esc(("%s at %s in %s, London. %s" % (j.get("title"), j.get("employer"), j.get("borough"), j.get("about") or ""))[:155]),
        "url": url, "schema": job_schema(j, employer_posted), "h1": esc(j.get("title")), "emp": esc(j.get("employer")), "rows": rows,
        "apply_html": ('<a class="apply" href="%s" rel="noopener">%s</a>' % (esc(apply), apply_label)) if apply else "",
        "desc": desc or "<p>See the advert for full details.</p>", "bslug": slug(j.get("borough") or ""), "borough": esc(j.get("borough") or "London")}
