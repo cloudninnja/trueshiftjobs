@@ -183,7 +183,7 @@ VAGUE_LONDON = re.compile(
 NOT_LONDON = re.compile(
     r"^\s*(united kingdom|uk|england|great britain|gb|south east england|home based|homebased|remote|"
     r"nationwide|various locations|multiple locations)\s*$", re.I)
-RULES_VERSION = 9  # bump when the rules change, so older feed jobs are not carried over
+RULES_VERSION = 10  # bump when the rules change, so older feed jobs are not carried over
 
 GROUP_RULES = {
     "Students": re.compile(r"(weekend|evening|student|flexible|zero hours|bank|casual|retail|barista|"
@@ -197,6 +197,15 @@ GROUP_RULES = {
                             r"housekeep|room attendant|care assistant|carer|support worker|security|"
                             r"driver|delivery|labourer|team member|crew|retail|catering)", re.I),
 }
+# A job that asks for any of these is not tagged "Newcomers": people new to the UK cannot meet them.
+# A plain "right to work in the UK" is fine and is not listed here.
+NEWCOMER_BLOCK = re.compile(
+    r"(security clearance|security cleared|developed vetting|counter[- ]terrorism check|"
+    r"\b(SC|DV|CTC|NPPV\d?|BPSS)\b\s*(clearance|cleared|vetting|check)|"
+    r"\b(british|uk)\s+(citizen|national)s?\b|"
+    r"\b(resident|residency|lived|living|resided)\b[^.]{0,40}\b(uk|united kingdom|britain)\b[^.]{0,40}\b\d+\s*(years|yrs)\b|"
+    r"\b\d+\s*(years|yrs)\b[^.]{0,30}\b(uk\s+)?(residen\w+|resident in the uk|continuous residence)|"
+    r"\bGCSEs?\b|\bA[- ]levels?\b)", re.I)
 SOURCE_RANK = {"Employer": -1, "NHS Jobs": 0, "Careerjet": 3, "Find an apprenticeship": 0, "Teaching Vacancies": 0, "Reed": 1, "Adzuna": 2}
 SITE_NAME = {"Employer": "TrueShift Jobs", "NHS Jobs": "NHS Jobs", "Careerjet": "Careerjet", "Find an apprenticeship": "Find an apprenticeship", "Teaching Vacancies": "Teaching Vacancies",
              "Reed": "Reed", "Adzuna": "Adzuna"}
@@ -461,6 +470,8 @@ def groups_for(job, text):
         out.append("Graduates")
     for g, rx in GROUP_RULES.items():
         if g in ("Students", "Parents") and jt == "Full-time":
+            continue
+        if g == "Newcomers" and NEWCOMER_BLOCK.search(text):
             continue
         if rx.search(text):
             out.append(g)

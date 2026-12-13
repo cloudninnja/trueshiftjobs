@@ -16,6 +16,7 @@ from collections import Counter
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from fetch_feed import BOROUGH_REGION, UK_POSTCODE  # noqa: E402
+from refresh_jobs import closing_date  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SITE = "https://trueshiftjobs.com"
@@ -217,6 +218,28 @@ def total_listed(page, feed_jobs):
     fresh = [f for f in feed_jobs if f.get("title") and f.get("borough") and f.get("source")
              and not any(same_job(c, f) for c in checked)]
     return len(checked) + len(fresh)
+
+
+def drop_closed(page, today=None):
+    """Remove checked jobs whose closing date (read from their notes) has passed, so the daily build never
+    publishes a closed job between the Monday and Wednesday checks. Jobs with no readable date stay."""
+    today = today or dt.date.today()
+    m = re.search(r'(<script id="jobs-data"[^>]*>)(.*?)(</script>)', page, re.S)
+    if not m:
+        return page
+    try:
+        jobs = json.loads(m.group(2))
+    except ValueError:
+        return page
+    keep = []
+    for j in jobs:
+        c = closing_date((j.get("notes") or "").replace("Closes tonight, ", "Closes "), today)
+        if c is None or c >= today:
+            keep.append(j)
+    if len(keep) == len(jobs):
+        return page
+    body = json.dumps(keep, ensure_ascii=False).replace("</", "<\\/")
+    return page[:m.start(2)] + body + page[m.end(2):]
 
 
 def put_total(page, n):
@@ -610,6 +633,11 @@ def main():
         if p.get("group"):
             heads[p["group"]] = {"title": p["title"], "h1": p["h1"], "lead": p["lead"]}
     base = re.sub(r"/\*HEADS\*/.*?/\*/HEADS\*/", lambda m: "/*HEADS*/const HEADS=%s;/*/HEADS*/" % json.dumps(heads, ensure_ascii=False).replace("</", "<\\/"), base, count=1, flags=re.S)
+    # Closed checked jobs come off on every build, not only at the Monday and Wednesday checks.
+    before = len(json.loads(re.search(r'<script id="jobs-data"[^>]*>(.*?)</script>', base, re.S).group(1)))
+    base = drop_closed(base)
+    after = len(json.loads(re.search(r'<script id="jobs-data"[^>]*>(.*?)</script>', base, re.S).group(1)))
+    print("dropped %d closed checked jobs (%d left)" % (before - after, after))
     # The home page gets the newest jobs, and the real job count, written into its HTML too.
     base = put_total(base, total_listed(base, JOBS))
     home = put_jobs(base, JOBS)
