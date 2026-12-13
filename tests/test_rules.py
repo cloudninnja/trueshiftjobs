@@ -60,3 +60,21 @@ def test_checked_job_pages_have_valid_jobposting():
         assert "baseSalary" not in d, "only employers can provide baseSalary"
         page = bp.checked_page(j)
         assert "posted directly by the employer" not in page
+
+
+def test_jobs_listed_line_has_real_count_in_html():
+    """Tools that do not run JavaScript must not see '0 jobs listed' next to a list of jobs."""
+    import json
+    import build_pages as bp
+    checked = [{"title": "Barista", "employer": "Cafe Ltd", "borough": "Ealing", "link": "https://x.test/a"}]
+    feed = [
+        {"title": "Barista", "employer": "Cafe", "borough": "Ealing", "source": "Reed", "link": "https://x.test/a?utm=1"},  # repeat
+        {"title": "Cleaner", "employer": "Clean Co", "borough": "Brent", "source": "Reed", "link": "https://x.test/b"},
+        {"title": "Driver", "employer": "Van Co", "borough": "Barnet", "source": "Adzuna", "link": "https://x.test/c"},
+        {"title": "No source", "employer": "Z", "borough": "Barnet", "link": "https://x.test/d"},  # page script ignores it
+    ]
+    page = ('<li><b id="total">0</b> jobs listed</li><script id="jobs-data" type="application/json">%s</script>'
+            % json.dumps(checked))
+    assert bp.total_listed(page, feed) == 3
+    assert '<b id="total">3</b> jobs listed' in bp.put_total(page, 3)
+    assert '<b id="total">0</b>' not in bp.put_total(page, 3)

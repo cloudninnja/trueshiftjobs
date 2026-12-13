@@ -171,6 +171,58 @@ def put_jobs(page, jobs):
                   page, count=1, flags=re.S)
 
 
+# ---------------------------------------------------------------- the "N jobs listed" line in the HTML
+# The page script rewrites this line live, but tools that do not run JavaScript only see the HTML,
+# so the real count is written in at build time instead of a "0" placeholder.
+_STOP_WORDS = r"\b(part[- ]?time|full[- ]?time|temporary|temp|permanent|immediate start|urgent)\b"
+
+
+def _tok(s):
+    s = re.sub(r"\([^)]*\)", " ", str(s or "").lower())
+    return set(re.findall(r"[a-z]+", re.sub(_STOP_WORDS, " ", s)))
+
+
+def _emp(s):
+    s = re.sub(r"\b(ltd|limited|plc|llp|uk|group|the|stores)\b", " ", str(s or "").lower())
+    return re.sub(r"[^a-z0-9]+", "", s)
+
+
+def _lnk(s):
+    return re.sub(r"/$", "", re.sub(r"[?#].*$", "", str(s or ""))).lower()
+
+
+def same_job(a, b):
+    """Python copy of sameJob() in index.html, so the build counts duplicates the way the page does."""
+    if a.get("link") and b.get("link") and _lnk(a["link"]) == _lnk(b["link"]):
+        return True
+    if a.get("borough") != b.get("borough"):
+        return False
+    ea, eb = _emp(a.get("employer")), _emp(b.get("employer"))
+    if not ea or not eb or not (ea.startswith(eb) or eb.startswith(ea)):
+        return False
+    ta, tb = _tok(a.get("title")), _tok(b.get("title"))
+    if not ta or not tb:
+        return False
+    n = len(ta & tb)
+    return n / (len(ta) + len(tb) - n) >= 0.75
+
+
+def total_listed(page, feed_jobs):
+    """Checked jobs in the page plus feed jobs that are not repeats of them, as the page script counts them."""
+    m = re.search(r'<script id="jobs-data"[^>]*>(.*?)</script>', page, re.S)
+    try:
+        checked = [j for j in json.loads(m.group(1)) if not j.get("source")] if m else []
+    except ValueError:
+        checked = []
+    fresh = [f for f in feed_jobs if f.get("title") and f.get("borough") and f.get("source")
+             and not any(same_job(c, f) for c in checked)]
+    return len(checked) + len(fresh)
+
+
+def put_total(page, n):
+    return re.sub(r'<b id="total">[^<]*</b> jobs listed', '<b id="total">%d</b> jobs listed' % n, page, count=1)
+
+
 def slug(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
@@ -558,7 +610,8 @@ def main():
         if p.get("group"):
             heads[p["group"]] = {"title": p["title"], "h1": p["h1"], "lead": p["lead"]}
     base = re.sub(r"/\*HEADS\*/.*?/\*/HEADS\*/", lambda m: "/*HEADS*/const HEADS=%s;/*/HEADS*/" % json.dumps(heads, ensure_ascii=False).replace("</", "<\\/"), base, count=1, flags=re.S)
-    # The home page gets the newest jobs written into its HTML too.
+    # The home page gets the newest jobs, and the real job count, written into its HTML too.
+    base = put_total(base, total_listed(base, JOBS))
     home = put_jobs(base, JOBS)
     if home != orig:
         (ROOT / "index.html").write_text(home)
