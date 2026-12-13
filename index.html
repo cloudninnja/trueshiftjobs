@@ -782,6 +782,7 @@ function card(j){
   return '<article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title">'+(j.page&&ONSITE?'<a href="'+esc(j.page)+'" style="color:inherit">'+esc(j.title)+'</a>':esc(j.title))+'</h3><div class="pay">'+pay+'</div></div>'
     +'<p class="emp">'+esc(j.employer)+'</p>'
     +'<p class="where">'+esc([(j.area&&j.area.toLowerCase()!==String(j.borough||'').toLowerCase()&&!/^(greater )?london$/i.test(j.area))?j.area:'',j.borough].filter(Boolean).join(', ')+(j.approx?' (area approximate)':''))+'</p>'
+    +(j.station?'<p class="where">Nearest Tube: '+esc(j.station)+'</p>':'')
     +(j.hours?'<p class="hours">'+esc(j.hours)+'</p>':'')
     +(tags?'<div class="tags">'+tags+'</div>':'')
     +(note?'<p class="note">'+esc(note)+'</p>':'')

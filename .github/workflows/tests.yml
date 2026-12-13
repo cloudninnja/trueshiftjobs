@@ -38,6 +38,7 @@ jobs:
       - name: Build the site with the live jobs
         run: |
           curl -fsSL --retry 3 https://trueshiftjobs.com/feed.json -o feed.json.live && mv feed.json.live feed.json || echo "Using the repository copy of feed.json"
+          python scripts/add_stations.py
           python scripts/build_pages.py
           python scripts/info_pages.py
           python scripts/assemble_site.py
