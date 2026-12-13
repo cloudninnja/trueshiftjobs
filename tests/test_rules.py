@@ -149,7 +149,7 @@ def test_checked_jobs_newcomer_tag():
 
 def test_stations_named_with_their_lines():
     import add_stations as a
-    p = {"stopType": "NaptanMetroStation", "lat": 51.5, "lon": 0.0}
+    p = {"stopType": "NaptanMetroStation", "lat": 51.5, "lon": 0.01}
     got = a.stations_from([dict(p, commonName="Stratford Underground Station", modes=["tube"]),
                            dict(p, commonName="Stratford Rail Station", stopType="NaptanRailStation",
                                 modes=["elizabeth-line", "national-rail"])])
