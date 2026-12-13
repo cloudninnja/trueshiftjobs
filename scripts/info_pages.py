@@ -147,7 +147,7 @@ PAGES = {
 <ul>
 <li><b>Reed</b>: vacancies from <a href="https://www.reed.co.uk">reed.co.uk</a>, through the Reed Jobseeker API.</li>
 <li><b>Adzuna</b>: <a href="https://www.adzuna.co.uk">Jobs by Adzuna</a>, through the Adzuna API.</li>
-<li><b>Transport for London</b> and <b>postcodes.io</b>: nearest Tube station names. Powered by TfL Open Data.</li>
+<li><b>Transport for London</b> and <b>postcodes.io</b>: nearest station names. Powered by TfL Open Data.</li>
 <li><b>NHS Jobs</b>: public vacancies from <a href="https://www.jobs.nhs.uk">jobs.nhs.uk</a>.</li>
 <li><b>Teaching Vacancies</b>: school jobs from <a href="https://teaching-vacancies.service.gov.uk">GOV.UK Teaching Vacancies</a>, used under the Open Government Licence v3.0.</li>
 </ul>
@@ -214,6 +214,10 @@ PAGES["unsubscribe"] = ("Unsubscribe from job emails", "Stop getting job emails 
 
 
 CF = '<!-- Cloudflare Web Analytics --><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{"token": "9e7884d556a84616886e38aff893e657"}\'></script><!-- End Cloudflare Web Analytics -->'
+
+
+PAGES["first-job"] = ("Starting your first UK job?", "A simple checklist to help you get ready. Your ticks are saved on this device only.",
+                      '<style>.cl{list-style:none;padding:0}.cl li{background:#fff;border:1px solid #d6e2ee;border-radius:12px;padding:12px 14px;margin:0 0 10px}.cl label{display:flex;gap:12px;font-weight:700}.cl input{width:22px;height:22px;flex:none;margin-top:3px}.cl a{display:block;margin:4px 0 0 34px;font-size:.95rem}</style>\n<p><b id="done" aria-live="polite">0 of 7 done</b></p>\n<ul class="cl"><li><label><input type="checkbox" data-i="0"> <span>Understand your employment contract</span></label><a href="https://www.gov.uk/employment-contracts-and-conditions/written-statement-of-employment-particulars" rel="noopener">Written statement of your job terms (GOV.UK)</a></li><li><label><input type="checkbox" data-i="1"> <span>Check your right-to-work requirements</span></label><a href="https://www.gov.uk/prove-right-to-work" rel="noopener">Prove your right to work (GOV.UK)</a></li><li><label><input type="checkbox" data-i="2"> <span>Understand your working hours and pay</span></label><a href="https://www.gov.uk/national-minimum-wage-rates" rel="noopener">Minimum wage rates (GOV.UK)</a></li><li><label><input type="checkbox" data-i="3"> <span>Have your National Insurance number ready, if you have one</span></label><a href="https://www.gov.uk/find-national-insurance-number" rel="noopener">Find your National Insurance number (GOV.UK)</a></li><li><label><input type="checkbox" data-i="4"> <span>Understand payslips and tax deductions</span></label><a href="https://www.gov.uk/running-payroll/payslips" rel="noopener">What a payslip must show (GOV.UK)</a></li><li><label><input type="checkbox" data-i="5"> <span>Know which documents your employer needs</span></label></li><li><label><input type="checkbox" data-i="6"> <span>Confirm your first day: place, time, contact and what to bring</span></label></li></ul>\n<p>This is general preparation guidance, not a legal checklist. Requirements differ by person, job and employer, so check with your employer and GOV.UK.</p>\n<script>(function(){var k=\'trueshift-firstjob\',b=[].slice.call(document.querySelectorAll(\'.cl input\')),s=[];try{s=JSON.parse(localStorage.getItem(k))||[]}catch(e){}\nfunction show(){document.getElementById(\'done\').textContent=b.filter(function(x){return x.checked}).length+\' of \'+b.length+\' done\'}\nb.forEach(function(x,i){x.checked=!!s[i];x.addEventListener(\'change\',function(){try{localStorage.setItem(k,JSON.stringify(b.map(function(y){return y.checked})))}catch(e){}show()})});show()})()</script>')
 
 
 def page(slug, title, lead, body):
