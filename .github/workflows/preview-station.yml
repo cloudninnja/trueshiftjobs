@@ -25,3 +25,11 @@ jobs:
           name: preview
           path: _site
           retention-days: 3
+      - run: |
+          python - <<'PY'
+          import json, re
+          h = open("index.html").read()
+          for j in json.loads(re.search(r'<script id="jobs-data"[^>]*>(.*?)</script>', h, re.S).group(1)):
+              if j.get("station"):
+                  print("STATION|%s|%s|%s" % (j["link"], j["station"], j.get("area")))
+          PY
