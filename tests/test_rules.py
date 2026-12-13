@@ -123,3 +123,8 @@ def test_nearest_tube_station_only_when_close():
     assert a.tag(jobs, where, stations) == 1
     assert jobs[0]["station"] == "Bethnal Green"
     assert "station" not in jobs[1] and "station" not in jobs[2]
+
+
+def test_no_station_across_the_river():
+    import add_stations as a
+    assert a.nearest((51.5045, -0.0585), {"Bermondsey": (51.4979, -0.0637)}) == ""
