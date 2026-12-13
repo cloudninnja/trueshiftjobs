@@ -657,7 +657,13 @@ const REGIONS={
 const el=id=>document.getElementById(id);
 const src=el('jobs-data');
 let jobs=[];
-try{jobs=JSON.parse(src.textContent||'[]');if(!Array.isArray(jobs))jobs=[]}catch(e){jobs=[]}
+// A checked job disappears on the day after its closing date, even if the page was built earlier.
+const MON={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};
+function isClosed(j){const n=String(j&&j.notes||'').replace('Closes tonight, ','Closes ');let first=null;
+  [/\bCloses (\d{1,2}) ([A-Za-z]+) (\d{4})/g,/\bapply by (\d{1,2}) ([A-Za-z]+)(?: (\d{4}))?/g].forEach(rx=>{let m;while((m=rx.exec(n))){const mo=MON[m[2].toLowerCase()];if(mo===undefined)continue;
+    const d=new Date(+(m[3]||new Date().getFullYear()),mo,+m[1]);if(!first||d<first)first=d}});
+  return !!first&&Date.now()>=first.getTime()+864e5}
+try{jobs=JSON.parse(src.textContent||'[]');if(!Array.isArray(jobs))jobs=[];jobs=jobs.filter(j=>!isClosed(j))}catch(e){jobs=[]}
 let feedReady=false,feedInfo=null,limit=30;
 const tok=s=>new Set(String(s||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/\b(part[- ]?time|full[- ]?time|temporary|temp|permanent|immediate start|urgent)\b/g,' ').match(/[a-z]+/g)||[]);
 const emp=s=>String(s||'').toLowerCase().replace(/\b(ltd|limited|plc|llp|uk|group|the|stores)\b/g,' ').replace(/[^a-z0-9]+/g,'');

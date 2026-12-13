@@ -78,3 +78,38 @@ def test_jobs_listed_line_has_real_count_in_html():
     assert bp.total_listed(page, feed) == 3
     assert '<b id="total">3</b> jobs listed' in bp.put_total(page, 3)
     assert '<b id="total">0</b>' not in bp.put_total(page, 3)
+
+
+def test_closed_checked_jobs_are_dropped_from_the_page():
+    """A checked job must not be published after its closing date, even between the Mon/Wed checks."""
+    import datetime
+    import json
+    import build_pages as bp
+    jobs = [
+        {"title": "A", "link": "https://x.test/a", "notes": "Full-time. Closes 12 December 2026."},
+        {"title": "B", "link": "https://x.test/b", "notes": "Closes 13 December 2026 at 5pm."},        # closes today: stays
+        {"title": "C", "link": "https://x.test/c", "notes": "Closes tonight, 12 December 2026."},      # yesterday: goes
+        {"title": "D", "link": "https://x.test/d", "notes": "No closing date given."},                 # unknown: stays
+        {"title": "E", "link": "https://x.test/e", "notes": "Please apply by 3 December."},            # past: goes
+    ]
+    page = '<script id="jobs-data" type="application/json" data-updated="2026-12-09">%s</script>' % json.dumps(jobs)
+    out = bp.drop_closed(page, datetime.date(2026, 12, 13))
+    kept = [j["title"] for j in json.loads(out.split(">", 1)[1].rsplit("</script>", 1)[0])]
+    assert kept == ["B", "D"]
+    assert 'data-updated="2026-12-09"' in out
+
+
+def test_newcomers_tag_skips_jobs_newcomers_cannot_meet():
+    job = {"jobType": "Part-time"}
+    for text in ("Security Officer. SC clearance required.",
+                 "Security guard, must hold security clearance",
+                 "Warehouse operative. Must have lived in the UK for 3 years.",
+                 "Cleaner. Applicants must have been resident in the UK for 3 years",
+                 "Care assistant. You must be a British citizen.",
+                 "Kitchen porter. GCSE English and maths at grade 4",
+                 "Driver. Three A levels needed"):
+        assert "Newcomers" not in feed.groups_for(job, text), text
+    for text in ("Warehouse operative. You must have the right to work in the UK.",
+                 "Cleaner, full training provided",
+                 "Security officer. SIA licence needed, DBS check."):
+        assert "Newcomers" in feed.groups_for(job, text), text
