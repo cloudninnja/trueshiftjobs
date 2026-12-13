@@ -788,7 +788,8 @@ function card(j){
     +(note?'<p class="note">'+esc(note)+'</p>':'')
     +'<div class="t-meta">'+stamp+(j.level?' <span class="jt">Level '+esc(j.level)+'</span>':'')+(j.jobType?' <span class="jt">'+esc(j.jobType)+'</span>':'')
     +(isNew?' <span class="new">New today</span>':'')
-    +(posted?' <span class="posted">Posted '+esc(posted)+'</span>':'')+'</div>'
+    +(posted?' <span class="posted">Posted '+esc(posted)+'</span>':'')
+    +' <a class="posted" href="'+esc('mailto:hello@trueshiftjobs.com?subject='+encodeURIComponent('Report job: '+j.title+' at '+j.employer)+'&body='+encodeURIComponent('Job link: '+(j.link||'')+'\n\nWhat is wrong with it? '))+'">Report this job</a></div>'
     +'</div><div class="t-foot"><button class="star" type="button" data-k="'+esc(k)+'" aria-pressed="'+on+'">'+(on?'Saved':'Save')+'</button>'
     +(url?'<a class="apply" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+(url.startsWith('mailto:')?'Apply by email':'Apply on advert')+'</a>':'')
     +'</div></article>';
