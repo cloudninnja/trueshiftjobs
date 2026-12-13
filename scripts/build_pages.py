@@ -465,6 +465,20 @@ MONTHS = {m: i for i, m in enumerate(["January", "February", "March", "April", "
                                       "August", "September", "October", "November", "December"], 1)}
 
 
+def job_path(j):
+    key = "%s %s %s" % (j.get("title"), j.get("employer"), j.get("borough"))
+    tail = re.sub(r"[^a-z0-9]", "", (j.get("link") or "").lower())[-6:]
+    return "/job/%s-%s/" % (slug(key)[:80].strip("-"), tail)
+
+
+def link_checked(page):
+    """Give each checked job in the page its own page address, so the card can link to the full details."""
+    m = re.search(r'(<script id="jobs-data"[^>]*>)(.*?)(</script>)', page, re.S)
+    jobs = [dict(j, page=job_path(j)) for j in json.loads(m.group(2))]
+    body = json.dumps(jobs, ensure_ascii=False).replace("</", "<\\/")
+    return page[:m.start(2)] + body + page[m.end(2):]
+
+
 def checked_jobs(base):
     m = re.search(r'<script id="jobs-data"[^>]*>(.*?)</script>', base, re.S)
     try:
@@ -482,9 +496,7 @@ def checked_jobs(base):
         pc = re.search(r"\b([A-Z]{1,2}\d[A-Z\d]? ?\d[A-Z]{2})\b", j.get("area") or "")
         if pc:
             j["postcode"] = pc.group(1)
-        key = "%s %s %s" % (j.get("title"), j.get("employer"), j.get("borough"))
-        tail = re.sub(r"[^a-z0-9]", "", (j.get("link") or "").lower())[-6:]
-        j["page"] = "/job/%s-%s/" % (slug(key)[:80].strip("-"), tail)
+        j["page"] = job_path(j)
         j["description"] = "\n".join(x for x in (
             j.get("notes"),
             "Hours: %s." % j["hours"] if j.get("hours") else "",
@@ -644,7 +656,7 @@ def main():
     base = re.sub(r"/\*HEADS\*/.*?/\*/HEADS\*/", lambda m: "/*HEADS*/const HEADS=%s;/*/HEADS*/" % json.dumps(heads, ensure_ascii=False).replace("</", "<\\/"), base, count=1, flags=re.S)
     # Closed checked jobs come off on every build, not only at the Monday and Wednesday checks.
     before = len(json.loads(re.search(r'<script id="jobs-data"[^>]*>(.*?)</script>', base, re.S).group(1)))
-    base = drop_closed(base)
+    base = link_checked(drop_closed(base))
     after = len(json.loads(re.search(r'<script id="jobs-data"[^>]*>(.*?)</script>', base, re.S).group(1)))
     print("dropped %d closed checked jobs (%d left)" % (before - after, after))
     # The home page gets the newest jobs, and the real job count, written into its HTML too.

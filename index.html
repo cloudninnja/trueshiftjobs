@@ -779,13 +779,14 @@ function card(j){
   const note=String(j.notes||'').replace(/^(Listed on [^.]+|Posted directly by the employer)\.\s*/,'');
   const stamp=isFeed?(j.source==='Employer'?'<span class="stamp">'+tick+'Posted by employer</span>':(j.source==='Adzuna'?'<span class="stamp feed"><a href="https://www.adzuna.co.uk" rel="noopener" style="color:inherit">Jobs</a> by <a href="https://www.adzuna.co.uk" rel="noopener" style="color:inherit">Adzuna</a></span>':'<span class="stamp feed">Live advert</span>')):'<span class="stamp">'+tick+'Checked '+esc(j.checks||'')+'</span>';
   const k=keyOf(j);const on=saved.includes(k);
+  const hasPage=!!(j.page&&ONSITE);const closes=(String(j.notes||'').match(/Closes (?:tonight, )?(\d{1,2} [A-Z][a-z]+ \d{4})/)||[])[1]||'';
   return '<article class="ticket"><div class="t-body"><div class="t-head"><h3 class="t-title">'+(j.page&&ONSITE?'<a href="'+esc(j.page)+'" style="color:inherit">'+esc(j.title)+'</a>':esc(j.title))+'</h3><div class="pay">'+pay+'</div></div>'
     +'<p class="emp">'+esc(j.employer)+'</p>'
     +'<p class="where">'+esc([(j.area&&j.area.toLowerCase()!==String(j.borough||'').toLowerCase()&&!/^(greater )?london$/i.test(j.area))?j.area:'',j.borough].filter(Boolean).join(', ')+(j.approx?' (area approximate)':''))+'</p>'
     +(j.station?'<p class="where">Nearest Tube: '+esc(j.station)+'</p>':'')
     +(j.hours?'<p class="hours">'+esc(j.hours)+'</p>':'')
     +(tags?'<div class="tags">'+tags+'</div>':'')
-    +(note?'<p class="note">'+esc(note)+'</p>':'')
+    +(hasPage?(closes?'<p class="hours"><b>Closes '+esc(closes)+'</b></p>':'')+'<p class="hours"><a href="'+esc(j.page)+'" style="color:inherit">Full details</a></p>':(note?'<p class="note">'+esc(note)+'</p>':''))
     +'<div class="t-meta">'+stamp+(j.level?' <span class="jt">Level '+esc(j.level)+'</span>':'')+(j.jobType?' <span class="jt">'+esc(j.jobType)+'</span>':'')
     +(isNew?' <span class="new">New today</span>':'')
     +(posted?' <span class="posted">Posted '+esc(posted)+'</span>':'')
