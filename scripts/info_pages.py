@@ -147,6 +147,7 @@ PAGES = {
 <ul>
 <li><b>Reed</b>: vacancies from <a href="https://www.reed.co.uk">reed.co.uk</a>, through the Reed Jobseeker API.</li>
 <li><b>Adzuna</b>: <a href="https://www.adzuna.co.uk">Jobs by Adzuna</a>, through the Adzuna API.</li>
+<li><b>Transport for London</b> and <b>postcodes.io</b>: nearest Tube station names. Powered by TfL Open Data.</li>
 <li><b>NHS Jobs</b>: public vacancies from <a href="https://www.jobs.nhs.uk">jobs.nhs.uk</a>.</li>
 <li><b>Teaching Vacancies</b>: school jobs from <a href="https://teaching-vacancies.service.gov.uk">GOV.UK Teaching Vacancies</a>, used under the Open Government Licence v3.0.</li>
 </ul>

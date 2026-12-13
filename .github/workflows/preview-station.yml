@@ -1,0 +1,27 @@
+name: Preview (tube station)
+# Temporary: builds this branch and keeps the pages as a download. Publishes nothing.
+on:
+  push:
+    branches: [tube-station]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          curl -fsSL --retry 3 https://trueshiftjobs.com/feed.json -o feed.json
+          python scripts/add_stations.py
+          python scripts/build_pages.py
+          python scripts/info_pages.py
+          python scripts/assemble_site.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: _site
+          retention-days: 3

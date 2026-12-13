@@ -113,3 +113,13 @@ def test_newcomers_tag_skips_jobs_newcomers_cannot_meet():
                  "Cleaner, full training provided",
                  "Security officer. SIA licence needed, DBS check."):
         assert "Newcomers" in feed.groups_for(job, text), text
+
+
+def test_nearest_tube_station_only_when_close():
+    import add_stations as a
+    stations = {"Bethnal Green": (51.5270, -0.0549)}
+    jobs = [{"area": "Bethnal Green (E2 0ET)"}, {"area": "Far away (CR0 4YD)"}, {"area": "Holborn"}]
+    where = {"E20ET": (51.5275, -0.0550), "CR04YD": (51.37, -0.08)}
+    assert a.tag(jobs, where, stations) == 1
+    assert jobs[0]["station"] == "Bethnal Green"
+    assert "station" not in jobs[1] and "station" not in jobs[2]

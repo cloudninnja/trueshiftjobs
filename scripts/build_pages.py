@@ -408,7 +408,7 @@ def employer_page(j, employer_posted=True):
     apply = j.get("link") or ""
     apply_label = "Apply by email" if apply.startswith("mailto:") else "Apply now"
     desc = "".join("<p>%s</p>" % esc(x) for x in re.split(r"\n+", j.get("description") or j.get("about") or "") if x.strip())
-    facts = [("Where", ", ".join(x for x in (j.get("area"), j.get("borough")) if x)), ("Job type", j.get("jobType")),
+    facts = [("Where", ", ".join(x for x in (j.get("area"), j.get("borough")) if x)), ("Nearest Tube", j.get("station")), ("Job type", j.get("jobType")),
              ("Hours", j.get("hours")), ("Pay", pay_text(j)), ("Posted", nice_date(j.get("posted"))),
              ("Closes", nice_date(j.get("closes")))]
     rows = "".join("<tr><th>%s</th><td>%s</td></tr>" % (k, esc(v)) for k, v in facts if v)

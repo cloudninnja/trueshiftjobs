@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""Adds the nearest Tube station name to jobs that give a full postcode.
+
+Runs in the site build, before build_pages.py. Station positions come from the
+TfL Unified API and postcode positions from postcodes.io (both free, no key).
+A station is added only when it is within MAX_METRES in a straight line.
+If either service is down the site still builds, just without station names.
+"""
+import json
+import math
+import pathlib
+import re
+import sys
+import urllib.request
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+MAX_METRES = 1000
+BLOCK = re.compile(r'(<script id="jobs-data"[^>]*>)(.*?)(</script>)', re.S)
+POSTCODE = re.compile(r"\b([A-Z]{1,2}\d[A-Z\d]?) ?(\d[A-Z]{2})\b")
+
+
+def get_json(url, body=None):
+    req = urllib.request.Request(url, data=json.dumps(body).encode() if body else None,
+                                 headers={"Content-Type": "application/json", "User-Agent": "TrueShiftJobs/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.load(r)
+
+
+def postcode_of(job):
+    m = POSTCODE.search(str(job.get("postcode") or job.get("area") or "").upper())
+    return m.group(1) + m.group(2) if m else ""
+
+
+def tube_stations():
+    res = get_json("https://api.tfl.gov.uk/StopPoint/Mode/tube")
+    out = {}
+    for s in res.get("stopPoints") or []:
+        if s.get("stopType") == "NaptanMetroStation" and s.get("lat") and s.get("lon"):
+            name = re.sub(r"\s+Underground Station$", "", s.get("commonName") or "")
+            if name:
+                out[name] = (s["lat"], s["lon"])
+    return out
+
+
+def positions(postcodes):
+    out = {}
+    pcs = sorted(set(postcodes))
+    for i in range(0, len(pcs), 100):
+        res = get_json("https://api.postcodes.io/postcodes", {"postcodes": pcs[i:i + 100]})
+        for item in res.get("result") or []:
+            r = item.get("result") or {}
+            if r.get("latitude") and r.get("longitude"):
+                out[re.sub(r"\s+", "", item["query"]).upper()] = (r["latitude"], r["longitude"])
+    return out
+
+
+def metres(a, b):
+    la1, lo1, la2, lo2 = map(math.radians, (*a, *b))
+    h = math.sin((la2 - la1) / 2) ** 2 + math.cos(la1) * math.cos(la2) * math.sin((lo2 - lo1) / 2) ** 2
+    return 12742000 * math.asin(math.sqrt(h))
+
+
+def nearest(point, stations):
+    """Name of the closest station within MAX_METRES, else ''."""
+    d, name = min(((metres(point, p), n) for n, p in stations.items()), default=(None, ""))
+    return name if d is not None and d <= MAX_METRES else ""
+
+
+def tag(jobs, where, stations):
+    n = 0
+    for j in jobs:
+        j.pop("station", None)
+        point = where.get(postcode_of(j))
+        name = nearest(point, stations) if point else ""
+        if name:
+            j["station"] = name
+            n += 1
+    return n
+
+
+def main():
+    page_file, feed_file = ROOT / "index.html", ROOT / "feed.json"
+    page = page_file.read_text()
+    m = BLOCK.search(page)
+    checked = json.loads(m.group(2)) if m else []
+    feed = json.loads(feed_file.read_text()) if feed_file.exists() else {}
+    jobs = checked + (feed.get("jobs") or [])
+    try:
+        stations = tube_stations()
+        where = positions(pc for pc in map(postcode_of, jobs) if pc)
+    except Exception as e:  # noqa: BLE001
+        print("station lookup skipped:", e, file=sys.stderr)
+        return
+    if m:
+        print("checked jobs with a Tube station: %d of %d" % (tag(checked, where, stations), len(checked)))
+        block = json.dumps(checked, ensure_ascii=False).replace("</", "<\\/")
+        page_file.write_text(page[:m.start(2)] + block + page[m.end(2):])
+    if feed.get("jobs"):
+        print("feed jobs with a Tube station: %d of %d" % (tag(feed["jobs"], where, stations), len(feed["jobs"])))
+        feed_file.write_text(json.dumps(feed, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
