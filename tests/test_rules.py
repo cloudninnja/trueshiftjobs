@@ -136,3 +136,12 @@ def test_no_station_for_approximate_location():
     assert a.postcode_of({"area": "SW17 7DF area"}) == ""
     assert a.postcode_of({"postcode": "E2 0ET", "approx": True}) == ""
     assert a.postcode_of({"area": "Greenford (UB6 0TP)"}) == "UB60TP"
+
+
+def test_checked_jobs_newcomer_tag():
+    import refresh_jobs as r
+    tag = lambda notes: r.untag_newcomers({"title": "Apprentice", "notes": notes, "bestFor": "Parents, Newcomers"})["bestFor"]
+    assert tag("Needs GCSE English and maths at grade 4. Closes 1 January 2027.") == "Parents"
+    assert tag("GCSE English and maths at grade 4 desirable.") == "Parents, Newcomers"
+    assert tag("No GCSEs needed; training given.") == "Parents, Newcomers"
+    assert tag("Needs security clearance.") == "Parents"

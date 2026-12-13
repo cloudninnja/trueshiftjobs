@@ -21,6 +21,9 @@ import pathlib
 import re
 import sys
 
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from fetch_feed import NEWCOMER_BLOCK  # noqa: E402
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 INDEX = ROOT / "index.html"
 TABS = ["Central", "North", "East", "South", "West"]  # same order as the sheet's tabs
@@ -95,6 +98,19 @@ def job_from_row(tab, r):
     }
 
 
+OPTIONAL = re.compile(r"desirable|preferred|not (needed|required)|\bno (GCSE|A[- ]level|qualification)", re.I)
+
+
+def untag_newcomers(job):
+    """Drop "Newcomers" when the job asks for something people new to the UK cannot meet (same rule as the feed).
+    Clauses saying a qualification is only desirable, or not needed, do not count."""
+    needs = " ".join(c for c in re.split(r"[.;]\s", "%s. %s" % (job.get("title"), job.get("notes") or ""))
+                     if not OPTIONAL.search(c))
+    if NEWCOMER_BLOCK.search(needs):
+        job["bestFor"] = ", ".join(g for g in (job.get("bestFor") or "").split(", ") if g != "Newcomers")
+    return job
+
+
 def read_current(html):
     m = BLOCK.search(html)
     end = html.index("</script>", m.end())
@@ -122,7 +138,7 @@ def main():
         for row, r in sorted(load_rows(path).items()):
             if row == 1 or not r or text(r[0]).lower() not in LIVE:
                 continue
-            job = job_from_row(tab, r)
+            job = untag_newcomers(job_from_row(tab, r))
             if not (job["title"] and job["link"]):
                 continue
             cd = closing_date(job["notes"], today)
