@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Adds the nearest Tube station name to jobs that give a full postcode.
+"""Adds the nearest Tube, DLR, Overground or Elizabeth line station to jobs that give a full postcode.
 
 Runs in the site build, before build_pages.py. Station positions come from the
 TfL Unified API and postcode positions from postcodes.io (both free, no key).
@@ -34,15 +34,27 @@ def postcode_of(job):
     return m.group(1) + m.group(2) if m else ""
 
 
-def tube_stations():
-    res = get_json("https://api.tfl.gov.uk/StopPoint/Mode/tube")
-    out = {}
-    for s in res.get("stopPoints") or []:
-        if s.get("stopType") == "NaptanMetroStation" and s.get("lat") and s.get("lon"):
-            name = re.sub(r"\s+Underground Station$", "", s.get("commonName") or "")
-            if name:
-                out[name] = (s["lat"], s["lon"])
-    return out
+MODES = {"tube": "Tube", "dlr": "DLR", "overground": "Overground", "elizabeth-line": "Elizabeth line"}
+
+
+def stations_from(stop_points):
+    """{"Name (Tube, DLR)": (lat, lon)} from TfL stop points; one entry per station name."""
+    found = {}
+    for s in stop_points:
+        if s.get("stopType") not in ("NaptanMetroStation", "NaptanRailStation") or not (s.get("lat") and s.get("lon")):
+            continue
+        name = re.sub(r"\s+(Underground|DLR|Rail)\s+Station$", "", s.get("commonName") or "")
+        modes = {m for m in s.get("modes") or [] if m in MODES}
+        if name and modes:
+            point, have = found.get(name, ((s["lat"], s["lon"]), set()))
+            found[name] = (point, have | modes)
+    return {"%s (%s)" % (n, ", ".join(MODES[m] for m in MODES if m in modes)): point
+            for n, (point, modes) in found.items()}
+
+
+def all_stations():
+    res = get_json("https://api.tfl.gov.uk/StopPoint/Mode/" + ",".join(MODES))
+    return stations_from(res.get("stopPoints") or [])
 
 
 def positions(postcodes):
@@ -107,17 +119,17 @@ def main():
     feed = json.loads(feed_file.read_text()) if feed_file.exists() else {}
     jobs = checked + (feed.get("jobs") or [])
     try:
-        stations = tube_stations()
+        stations = all_stations()
         where = positions(pc for pc in map(postcode_of, jobs) if pc)
     except Exception as e:  # noqa: BLE001
         print("station lookup skipped:", e, file=sys.stderr)
         return
     if m:
-        print("checked jobs with a Tube station: %d of %d" % (tag(checked, where, stations), len(checked)))
+        print("checked jobs with a station: %d of %d" % (tag(checked, where, stations), len(checked)))
         block = json.dumps(checked, ensure_ascii=False).replace("</", "<\\/")
         page_file.write_text(page[:m.start(2)] + block + page[m.end(2):])
     if feed.get("jobs"):
-        print("feed jobs with a Tube station: %d of %d" % (tag(feed["jobs"], where, stations), len(feed["jobs"])))
+        print("feed jobs with a station: %d of %d" % (tag(feed["jobs"], where, stations), len(feed["jobs"])))
         feed_file.write_text(json.dumps(feed, ensure_ascii=False))
 
 

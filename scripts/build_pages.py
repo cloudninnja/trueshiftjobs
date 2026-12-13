@@ -416,7 +416,7 @@ def employer_page(j, employer_posted=True):
     apply = j.get("link") or ""
     apply_label = "Apply by email" if apply.startswith("mailto:") else "Apply now"
     desc = "".join("<p>%s</p>" % esc(x) for x in re.split(r"\n+", j.get("description") or j.get("about") or "") if x.strip())
-    facts = [("Where", ", ".join(x for x in (j.get("area"), j.get("borough")) if x)), ("Nearest Tube", j.get("station")), ("Job type", j.get("jobType")),
+    facts = [("Where", ", ".join(x for x in (j.get("area"), j.get("borough")) if x)), ("Nearest station", j.get("station")), ("Job type", j.get("jobType")),
              ("Hours", j.get("hours")), ("Pay", pay_text(j)), ("Posted", nice_date(j.get("posted"))),
              ("Closes", nice_date(j.get("closes")))]
     rows = "".join("<tr><th>%s</th><td>%s</td></tr>" % (k, esc(v)) for k, v in facts if v)
@@ -471,10 +471,19 @@ def job_path(j):
     return "/job/%s-%s/" % (slug(key)[:80].strip("-"), tail)
 
 
+YEARLY = re.compile(r"(?:^|[.;] )(£[\d,]+(?:\.\d+)?(?: to £[\d,]+(?:\.\d+)?)? a year(?: actual| full-time equivalent)?)")
+
+
+def yearly_pay(j):
+    """The yearly salary written in a checked job's notes, for jobs with no hourly rate. '' if none is stated."""
+    m = None if j.get("pay") or j.get("salary") else YEARLY.search(j.get("notes") or "")
+    return m.group(1) if m else j.get("salary") or ""
+
+
 def link_checked(page):
     """Give each checked job in the page its own page address, so the card can link to the full details."""
     m = re.search(r'(<script id="jobs-data"[^>]*>)(.*?)(</script>)', page, re.S)
-    jobs = [dict(j, page=job_path(j)) for j in json.loads(m.group(2))]
+    jobs = [dict(j, page=job_path(j), salary=yearly_pay(j)) for j in json.loads(m.group(2))]
     body = json.dumps(jobs, ensure_ascii=False).replace("</", "<\\/")
     return page[:m.start(2)] + body + page[m.end(2):]
 
@@ -497,10 +506,11 @@ def checked_jobs(base):
         if pc:
             j["postcode"] = pc.group(1)
         j["page"] = job_path(j)
+        j["salary"] = yearly_pay(j)
         j["description"] = "\n".join(x for x in (
             j.get("notes"),
             "Hours: %s." % j["hours"] if j.get("hours") else "",
-            "Suits: %s." % j["bestFor"] if j.get("bestFor") else "") if x)
+            "May suit (our suggestion): %s." % j["bestFor"] if j.get("bestFor") else "") if x)
         out.append(j)
     return out
 
@@ -707,7 +717,7 @@ def main():
         stu.write_text(add_links(stu.read_text(), "Student jobs by borough: " + ", ".join(
             '<a href="/jobs/%s/">%s</a>' % (student_slug(b), esc(b)) for b in sb)))
     print("built %d borough student pages (boroughs with %d+ student jobs)" % (len(sb), STUDENT_MIN))
-    for info in ("about", "contact", "privacy", "cookies", "terms", "accessibility", "data-sources", "advertise"):
+    for info in ("about", "contact", "privacy", "cookies", "terms", "accessibility", "data-sources", "advertise", "first-job"):
         if (ROOT / info / "index.html").exists():
             urls.append("%s/%s/" % (SITE, info))
     posted = ROOT / "jobs" / "posted"

@@ -1,0 +1,26 @@
+name: Preview (remaining tasks)
+# Temporary: builds this branch to check station matches. Publishes nothing.
+on:
+  push:
+    branches: [remaining-tasks]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          curl -fsSL --retry 3 https://trueshiftjobs.com/feed.json -o feed.json
+          python scripts/add_stations.py
+          python - <<'PY'
+          import json, re
+          h = open("index.html").read()
+          for j in json.loads(re.search(r'<script id="jobs-data"[^>]*>(.*?)</script>', h, re.S).group(1)):
+              if j.get("station"):
+                  print("STATION|%s|%s|%s" % (j["link"], j["station"], j.get("area")))
+          PY

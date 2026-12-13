@@ -145,3 +145,19 @@ def test_checked_jobs_newcomer_tag():
     assert tag("GCSE English and maths at grade 4 desirable.") == "Parents, Newcomers"
     assert tag("No GCSEs needed; training given.") == "Parents, Newcomers"
     assert tag("Needs security clearance.") == "Parents"
+
+
+def test_stations_named_with_their_lines():
+    import add_stations as a
+    p = {"stopType": "NaptanMetroStation", "lat": 51.5, "lon": 0.0}
+    got = a.stations_from([dict(p, commonName="Stratford Underground Station", modes=["tube"]),
+                           dict(p, commonName="Stratford Rail Station", stopType="NaptanRailStation",
+                                modes=["elizabeth-line", "national-rail"])])
+    assert list(got) == ["Stratford (Tube, Elizabeth line)"]
+
+
+def test_yearly_pay_from_notes():
+    import build_pages as b
+    assert b.yearly_pay({"notes": "Office job. £25,868 a year actual (full-time equivalent £30,081)."}) == "£25,868 a year actual"
+    assert b.yearly_pay({"notes": "£5,314 to £5,390 a year (Scale 2)."}) == "£5,314 to £5,390 a year"
+    assert b.yearly_pay({"pay": "£14.80", "notes": "£28,000 a year."}) == ""
