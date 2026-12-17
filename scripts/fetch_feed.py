@@ -1250,6 +1250,14 @@ def fresh(job):
     return not (c and c < TODAY)
 
 
+def cap(jobs, limit=MAX_JOBS):
+    """Trim to the limit, newest first, but never cut an open GOV.UK apprenticeship."""
+    newest = lambda js: sorted(js, key=lambda j: (j.get("posted") or "", j.get("found") or ""), reverse=True)
+    keep = [j for j in jobs if j["source"] == "Find an apprenticeship"]
+    rest = [j for j in jobs if j["source"] != "Find an apprenticeship"]
+    return newest(keep + newest(rest)[:max(0, limit - len(keep))])
+
+
 def dedupe(jobs):
     """One record per real job. Keeps the earliest posting date and the best link."""
     jobs = sorted(jobs, key=lambda j: (SOURCE_RANK.get(j["source"], 9), j.get("posted") or "9999"))
@@ -1377,8 +1385,7 @@ def main():
     for j in jobs:
         j.pop("_hourly", None)
         j["notes"] = note_for(j)
-    jobs.sort(key=lambda j: (j.get("posted") or "", j.get("found") or ""), reverse=True)
-    jobs = jobs[:MAX_JOBS]
+    jobs = cap(jobs)
 
     by_region = {r: 0 for r in REGIONS}
     by_type = {"Part-time": 0, "Full-time": 0, "Not stated": 0}
