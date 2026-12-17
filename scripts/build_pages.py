@@ -223,7 +223,7 @@ def total_listed(page, feed_jobs):
 
 def drop_closed(page, today=None):
     """Remove checked jobs whose closing date (read from their notes) has passed, so the daily build never
-    publishes a closed job between the Monday and Wednesday checks. Jobs with no readable date stay."""
+    publishes a closed job between the Monday and Thursday checks. Jobs with no readable date stay."""
     today = today or dt.date.today()
     m = re.search(r'(<script id="jobs-data"[^>]*>)(.*?)(</script>)', page, re.S)
     if not m:
@@ -664,7 +664,7 @@ def main():
         if p.get("group"):
             heads[p["group"]] = {"title": p["title"], "h1": p["h1"], "lead": p["lead"]}
     base = re.sub(r"/\*HEADS\*/.*?/\*/HEADS\*/", lambda m: "/*HEADS*/const HEADS=%s;/*/HEADS*/" % json.dumps(heads, ensure_ascii=False).replace("</", "<\\/"), base, count=1, flags=re.S)
-    # Closed checked jobs come off on every build, not only at the Monday and Wednesday checks.
+    # Closed checked jobs come off on every build, not only at the Monday and Thursday checks.
     before = len(json.loads(re.search(r'<script id="jobs-data"[^>]*>(.*?)</script>', base, re.S).group(1)))
     base = link_checked(drop_closed(base))
     after = len(json.loads(re.search(r'<script id="jobs-data"[^>]*>(.*?)</script>', base, re.S).group(1)))

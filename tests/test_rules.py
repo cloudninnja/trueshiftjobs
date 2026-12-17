@@ -81,7 +81,7 @@ def test_jobs_listed_line_has_real_count_in_html():
 
 
 def test_closed_checked_jobs_are_dropped_from_the_page():
-    """A checked job must not be published after its closing date, even between the Mon/Wed checks."""
+    """A checked job must not be published after its closing date, even between the Mon/Thu checks."""
     import datetime
     import json
     import build_pages as bp
