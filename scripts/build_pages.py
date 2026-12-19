@@ -247,6 +247,36 @@ def put_total(page, n):
     return re.sub(r'<b id="total">[^<]*</b> jobs listed', '<b id="total">%d</b> jobs listed' % n, page, count=1)
 
 
+def _updated_date(page):
+    m = re.search(r'<script id="jobs-data"[^>]*data-updated="(\d{4}-\d{2}-\d{2})"', page)
+    try:
+        return dt.date.fromisoformat(m.group(1)) if m else None
+    except ValueError:
+        return None
+
+
+def put_updated(page):
+    """Write the real last-checked date into the HTML (header line and footer), for tools that skip JavaScript."""
+    d = _updated_date(page)
+    if not d:
+        return page
+    short = "%s %d %s" % (d.strftime("%a"), d.day, d.strftime("%b"))
+    page = re.sub(r'<b id="updated">[^<]*</b>', '<b id="updated">%s</b>' % short, page, count=1)
+    return re.sub(r'<span id="checkedon">[^<]*</span>',
+                  '<span id="checkedon">%d %s %d</span>' % (d.day, d.strftime("%B"), d.year), page, count=1)
+
+
+_WHO = {"Students": " for students", "Parents": " for parents", "Newcomers": " for people new to the UK",
+        "Experienced": " for experienced professionals", "Graduates": " for graduates"}
+
+
+def put_count(page, n, where="all of London", who="", noun="jobs"):
+    """Write the real count into the empty '<h2 id=count>' heading, as the page script would. n=None leaves it empty."""
+    text = "" if n is None else "<b>%d</b> %s%s in %s" % (n, noun if n != 1 else noun.rstrip("s"), who, esc(where))
+    return re.sub(r'(<h2 class="count" id="count" aria-live="polite">)[^<]*(?:<b>[^<]*</b>[^<]*)?(</h2>)',
+                  lambda m: m.group(1) + text + m.group(2), page, count=1)
+
+
 def slug(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
@@ -541,8 +571,19 @@ def build_page(base, p, borough_jobs=None):
     out = out.replace("<script>", "<script>window.PAGE_GROUP=%s;</script>\n<script>" % (json.dumps(p["group"]) if p["group"] else "None"), 1)
     if borough_jobs is not None:
         out = put_jobs(out, borough_jobs)
+        hm = re.match(r"^Jobs in (.+), London$", p["h1"])
+        sm = re.match(r"^Student part-time jobs in (.+)$", p["h1"])
+        if hm:
+            out = put_count(out, len(borough_jobs), hm.group(1))
+        elif sm:
+            out = put_count(out, len(borough_jobs), sm.group(1), who=" for students")
+        else:
+            out = put_count(out, None)
     elif p.get("group"):
-        out = put_jobs(out, [j for j in JOBS if p["group"] in groups(j)])
+        lst = [j for j in JOBS if p["group"] in groups(j)]
+        out = put_jobs(out, lst)
+        out = put_count(out, len(lst), who=_WHO.get(p["group"], ""),
+                        noun="apprenticeships" if p["group"] == "Apprentices" else "jobs")
     return out
 
 
@@ -671,6 +712,8 @@ def main():
     print("dropped %d closed checked jobs (%d left)" % (before - after, after))
     # The home page gets the newest jobs, and the real job count, written into its HTML too.
     base = put_total(base, total_listed(base, JOBS))
+    base = put_updated(base)
+    base = put_count(base, total_listed(base, JOBS))
     home = put_jobs(base, JOBS)
     if home != orig:
         (ROOT / "index.html").write_text(home)

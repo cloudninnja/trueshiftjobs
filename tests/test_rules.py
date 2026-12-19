@@ -161,3 +161,16 @@ def test_yearly_pay_from_notes():
     assert b.yearly_pay({"notes": "Office job. £25,868 a year actual (full-time equivalent £30,081)."}) == "£25,868 a year actual"
     assert b.yearly_pay({"notes": "£5,314 to £5,390 a year (Scale 2)."}) == "£5,314 to £5,390 a year"
     assert b.yearly_pay({"pay": "£14.80", "notes": "£28,000 a year."}) == ""
+
+
+def test_count_heading_and_dates_are_written_into_html():
+    """Tools that do not run JavaScript must see the real count and the real last-checked date."""
+    import build_pages as bp
+    page = ('<span id="checkedon">24 November 2026</span><b id="updated">recently</b>'
+            '<h2 class="count" id="count" aria-live="polite"></h2>'
+            '<script id="jobs-data" type="application/json" data-updated="2026-12-17">[]</script>')
+    out = bp.put_count(bp.put_updated(page), 5, "Hounslow")
+    assert '<b id="updated">Thu 17 Dec</b>' in out
+    assert 'id="checkedon">17 December 2026<' in out
+    assert 'id="count" aria-live="polite"><b>5</b> jobs in Hounslow</h2>' in out
+    assert '<b>1</b> job in Brent' in bp.put_count(page, 1, "Brent")
